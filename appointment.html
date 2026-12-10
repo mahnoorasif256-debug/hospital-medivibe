@@ -226,42 +226,40 @@
           <form class="appointment-form">
             <div class="form-row">
               <div class="form-group">
-                <label>Full Name</label>
-                <input type="text" placeholder="Enter your full name" required>
+                <label for="apptPageName">Full Name</label>
+                <input type="text" id="apptPageName" name="fullName" placeholder="Enter your full name" required>
               </div>
               <div class="form-group">
-                <label>Email Address</label>
-                <input type="email" placeholder="Enter your email" required>
+                <label for="apptPageEmail">Email Address</label>
+                <input type="email" id="apptPageEmail" name="email" placeholder="Enter your email" required>
               </div>
             </div>
             <div class="form-row">
               <div class="form-group">
-                <label>Phone Number</label>
-                <input type="tel" placeholder="Enter your phone number" required>
+                <label for="apptPagePhone">Phone Number</label>
+                <input type="tel" id="apptPagePhone" name="phone" placeholder="Enter your phone number" required>
               </div>
               <div class="form-group">
-                <label>Department</label>
-                <select required>
-                  <option value="">Select Department</option>
-                  <option>Cardiology</option>
-                  <option>Neurology</option>
-                  <option>Dental Care</option>
-                  <option>Orthopedics</option>
-                  <option>Pediatrics</option>
-                  <option>Ophthalmology</option>
-                  <option>Pathology</option>
-                  <option>Radiology</option>
+                <label for="apptPageDept">Department</label>
+                <select id="apptPageDept" name="department" required>
+                  <option value="" disabled selected>Select Department</option>
                 </select>
               </div>
             </div>
+            <div class="form-group">
+              <label for="apptPageDoctor">Select Doctor</label>
+              <select id="apptPageDoctor" name="doctor" required>
+                <option value="" disabled selected>Select a department first</option>
+              </select>
+            </div>
             <div class="form-row">
               <div class="form-group">
-                <label>Preferred Date</label>
-                <input type="date" required>
+                <label for="apptPageDate">Preferred Date</label>
+                <input type="date" id="apptPageDate" name="date" required>
               </div>
               <div class="form-group">
-                <label>Preferred Time</label>
-                <select required>
+                <label for="apptPageTime">Preferred Time</label>
+                <select id="apptPageTime" name="timeSlot" required>
                   <option value="">Select Time</option>
                   <option>9:00 AM - 10:00 AM</option>
                   <option>10:00 AM - 11:00 AM</option>
@@ -273,8 +271,8 @@
               </div>
             </div>
             <div class="form-group">
-              <label>Additional Notes</label>
-              <textarea placeholder="Any specific concerns or requirements..."></textarea>
+              <label for="apptPageNotes">Additional Notes</label>
+              <textarea id="apptPageNotes" name="notes" placeholder="Any specific concerns or requirements..."></textarea>
             </div>
             <div class="form-submit">
               <button type="submit" class="btn btn-primary">Book Appointment <i class="fa-solid fa-chevron-right"></i></button>
@@ -461,5 +459,6 @@
     <script src="./index.js"></script>
     <script src="medivibe.js"></script>
 
+  <script type="module" src="./js/public-auth.js"></script>
 </body>
 </html>

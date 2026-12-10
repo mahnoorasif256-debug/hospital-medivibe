@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Patient Dashboard — Medivibe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../admin-dashbaord/admin.css">
+  <link rel="stylesheet" href="./patient.css">
+</head>
+<body>
+<div class="dashboard-container">
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <img src="../images/image.png" alt="Medivibe icon" class="footer-logo-icon" style="width:45px;height:auto;">
+      <h2>Medivibe</h2>
+      <button class="sidebar-collapse-btn" id="sidebarCollapseBtn"><i class="fa-solid fa-angle-left"></i></button>
+    </div>
+
+    <div class="user-card">
+      <div class="avatar js-pat-initials">PT</div>
+      <div class="user-info">
+        <h4 class="js-pat-name">Patient</h4>
+        <p>Patient Portal</p>
+        <span class="role-badge"><i class="fa-solid fa-heart-pulse"></i> Role: Patient</span>
+      </div>
+    </div>
+
+    <div class="menu-section">
+      <span class="menu-label">PATIENT WORKSPACE</span>
+      <ul class="nav-list">
+        <li class="nav-item"><a href="./patient-dashboard.html" class="nav-link active"><i class="fa-solid fa-border-all"></i><span>Overview</span></a></li>
+        <li class="nav-item"><a href="./appointments.html" class="nav-link"><i class="fa-solid fa-calendar-check"></i><span>Appointments</span></a></li>
+        <li class="nav-item"><a href="./doctors.html" class="nav-link"><i class="fa-solid fa-user-doctor"></i><span>Doctors</span></a></li>
+        <li class="nav-item"><a href="./prescriptions.html" class="nav-link"><i class="fa-solid fa-file-prescription"></i><span>Prescriptions</span></a></li>
+        <li class="nav-item"><a href="./invoices.html" class="nav-link"><i class="fa-solid fa-file-invoice-dollar"></i><span>Invoices &amp; Billing</span></a></li>
+
+        <li class="nav-item dropdown">
+          <a href="javascript:void(0)" class="nav-link dropdown-toggle"><i class="fa-solid fa-heart-pulse"></i><span>Health Tracking</span></a>
+          <ul class="sub-menu">
+            <li><a href="./vitals-dashboard.html">Vitals Dashboard</a></li>
+            <li><a href="./health-reports.html">Health Reports</a></li>
+          </ul>
+        </li>
+
+        <li class="nav-item dropdown">
+          <a href="javascript:void(0)" class="nav-link dropdown-toggle"><i class="fa-solid fa-robot"></i><span>AI Assistant</span></a>
+          <ul class="sub-menu">
+            <li><a href="./ai-ask-questions.html">Ask Health Questions</a></li>
+            <li><a href="./ai-suggestions.html">AI Suggestions</a></li>
+          </ul>
+        </li>
+
+        <li class="nav-item"><a href="./settings.html" class="nav-link"><i class="fa-solid fa-gear"></i><span>Settings</span></a></li>
+      </ul>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="main-header">
+      <button type="button" class="sidebar-toggle-btn" id="sidebarToggleBtn"><i class="fa-solid fa-bars"></i></button>
+      <div class="header-search"><input type="text" placeholder="Search appointments, doctors, prescriptions..." /><i class="fa-solid fa-magnifying-glass search-icon"></i></div>
+
+      <div class="header-actions">
+        <a href="javascript:void(0)" onclick="window.openPatientBookModal && window.openPatientBookModal()" class="button-icon text-decoration-none">
+          <div class="icon">
+            <svg class="icon-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <svg class="icon-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M19 4H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path>
+              <line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line><path d="M9 16l2 2 4-4"></path>
+            </svg>
+          </div>
+          <div class="cube">
+            <span class="side front">NEW APPOINTMENT</span>
+            <span class="side top">BOOK NOW</span>
+          </div>
+        </a>
+
+        <div class="dropdown notification-dropdown">
+          <button type="button" class="notification-btn border-0 bg-transparent p-0 position-relative" id="notifDropdown" data-bs-toggle="dropdown"><i class="fa-regular fa-bell"></i><span class="notification-dot"></span></button>
+          <div class="dropdown-menu dropdown-menu-end notif-dropdown-menu shadow-lg border-0 p-0">
+            <div class="notif-header d-flex align-items-center justify-content-between px-3 py-2 border-bottom">
+              <h6 class="m-0 fw-bold fs-6">Notifications</h6>
+              <a href="#" id="notifMarkAll" class="small text-primary text-decoration-none">Mark all read</a>
+            </div>
+            <div class="notif-body" id="notifContainer"></div>
+          </div>
+        </div>
+
+        <label class="ui-switch" title="Toggle Theme"><input type="checkbox" id="theme-toggle"><div class="slider"><div class="circle"></div></div></label>
+
+        <div class="dropdown profile-dropdown">
+          <a href="#" class="profile-toggle" data-bs-toggle="dropdown">
+            <img src="../images/testimonials-1.jpg" class="avatar-img js-pat-avatar" alt="Patient">
+            <div class="user-info-text"><span class="user-name js-pat-name">Patient</span><span class="user-role">Patient Portal</span></div>
+            <i class="fa-solid fa-chevron-down dropdown-arrow"></i>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 p-2" style="width:220px;">
+            <li class="px-3 py-2 bg-light drop rounded mb-2">
+              <span class="d-block fw-bold text-dark fs-6 js-pat-name">Patient</span>
+              <small class="text-muted">Medivibe Member</small>
+            </li>
+            <li><a class="dropdown-item rounded py-2" href="./settings.html"><i class="fa-regular fa-user me-2 text-primary"></i> Profile Settings</a></li>
+            <li><a class="dropdown-item rounded py-2" href="./vitals-dashboard.html"><i class="fa-solid fa-heart-pulse me-2 text-danger"></i> Vitals Dashboard</a></li>
+            <li><a class="dropdown-item rounded py-2" href="./invoices.html"><i class="fa-solid fa-receipt me-2 text-success"></i> Billing &amp; Receipts</a></li>
+            <li><hr class="dropdown-divider my-2"></li>
+            <li><a class="dropdown-item rounded py-2 text-danger fw-medium" href="#" id="logout-btn"><i class="fa-solid fa-arrow-right-from-bracket me-2"></i> Log Out</a></li>
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <div class="container-fluid px-4 py-4" id="patientOverviewPage">
+      <!-- Welcome Blue Banner -->
+      <div class="row mb-4">
+        <div class="col-12">
+          <div class="p-4 rounded-4 text-white position-relative overflow-hidden shadow-sm ban">
+            <div class="row align-items-center">
+              <div class="col-lg-8">
+                <span class="badge bg-white text-primary mb-2 px-3 py-1 fw-semibold rounded-pill" style="font-size:11px;letter-spacing:0.5px;">MEDIVIBE PATIENT WORKSPACE</span>
+                <h1 class="fw-bold mb-2 text-white" style="font-size:28px;" id="greetingText">Good morning, Patient</h1>
+                <p class="mb-0 text-white" style="font-size:14px;">Track your appointments, digital prescriptions, lab reports, and daily vitals effortlessly.</p>
+              </div>
+              <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+                <button class="btn btn-light text-primary fw-semibold px-4 py-2 rounded-pill shadow-sm" onclick="window.openPatientBookModal && window.openPatientBookModal()" style="font-size:13px;">
+                  <i class="fa-solid fa-plus me-2"></i> Book Appointment
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 KPI Metric Cards -->
+      <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-sm-6">
+          <div class="card stat-card border-0 shadow-sm rounded-4 p-4 h-100 position-relative bg-white overflow-hidden">
+            <img src="../images/bg-01.svg" alt="" class="position-absolute top-0 start-0 h-100 opacity-50" style="z-index:1;pointer-events:none;">
+            <div class="d-flex justify-content-between align-items-start mb-3 position-relative" style="z-index:2;">
+              <div class="stat-icon stat-icon-primary"><i class="fa-solid fa-calendar-check"></i></div>
+              <span class="badge bg-primary-subtle text-primary rounded-pill px-2 py-1" style="font-size:11px;">Total</span>
+            </div>
+            <div class="position-relative" style="z-index:2;">
+              <span class="text-muted d-block mb-1" style="font-size:13px;font-weight:500;">Total Appointments</span>
+              <h3 class="fw-bold mb-0 text-dark" style="font-size:24px;" id="patKpiTotalAppts">0 Scheduled</h3>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-xl-3 col-sm-6">
+          <div class="card stat-card border-0 shadow-sm rounded-4 p-4 h-100 position-relative bg-white overflow-hidden">
+            <img src="../images/bg-01.svg" alt="" class="position-absolute top-0 start-0 h-100 opacity-50" style="z-index:1;pointer-events:none;">
+            <div class="d-flex justify-content-between align-items-start mb-3 position-relative" style="z-index:2;">
+              <div class="stat-icon stat-icon-info"><i class="fa-solid fa-video"></i></div>
+              <span class="badge bg-info-subtle text-info rounded-pill px-2 py-1" style="font-size:11px;">Virtual</span>
+            </div>
+            <div class="position-relative" style="z-index:2;">
+              <span class="text-muted d-block mb-1" style="font-size:13px;font-weight:500;">Online Consultations</span>
+              <h3 class="fw-bold mb-0 text-dark" style="font-size:24px;" id="patKpiOnlineConsults">0 Sessions</h3>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-xl-3 col-sm-6">
+          <div class="card stat-card border-0 shadow-sm rounded-4 p-4 h-100 position-relative bg-white overflow-hidden">
+            <img src="../images/bg-01.svg" alt="" class="position-absolute top-0 start-0 h-100 opacity-50" style="z-index:1;pointer-events:none;">
+            <div class="d-flex justify-content-between align-items-start mb-3 position-relative" style="z-index:2;">
+              <div class="stat-icon stat-icon-success"><i class="fa-solid fa-droplet"></i></div>
+              <span id="patKpiBpBadge" class="badge bg-secondary-subtle text-secondary rounded-pill px-2 py-1" style="font-size:11px;">No Data</span>
+            </div>
+            <div class="position-relative" style="z-index:2;">
+              <span class="text-muted d-block mb-1" style="font-size:13px;font-weight:500;">Blood Pressure</span>
+              <h3 class="fw-bold mb-0 text-dark" style="font-size:24px;" id="patKpiBp">—</h3>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-xl-3 col-sm-6">
+          <div class="card stat-card border-0 shadow-sm rounded-4 p-4 h-100 position-relative bg-white overflow-hidden">
+            <img src="../images/bg-01.svg" alt="" class="position-absolute top-0 start-0 h-100 opacity-50" style="z-index:1;pointer-events:none;">
+            <div class="d-flex justify-content-between align-items-start mb-3 position-relative" style="z-index:2;">
+              <div class="stat-icon stat-icon-danger"><i class="fa-solid fa-heart-pulse"></i></div>
+              <span id="patKpiHrBadge" class="badge bg-secondary-subtle text-secondary rounded-pill px-2 py-1" style="font-size:11px;">No Data</span>
+            </div>
+            <div class="position-relative" style="z-index:2;">
+              <span class="text-muted d-block mb-1" style="font-size:13px;font-weight:500;">Heart Rate</span>
+              <h3 class="fw-bold mb-0 text-dark" style="font-size:24px;" id="patKpiHr">—</h3>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- My Doctors + Active Prescriptions + Timeline -->
+      <div class="row g-4 mb-4">
+        <div class="col-xl-4 col-lg-6">
+          <div class="mv-card h-100">
+            <div class="mv-card-header">
+              <div><h5>My Doctors</h5><p>Quick booking &amp; direct messages</p></div>
+              <a href="./doctors.html" class="small fw-semibold text-primary text-decoration-none">View All</a>
+            </div>
+            <div class="mv-card-body" id="patMyDoctorsList">
+              <p class="text-muted small">Loading doctors...</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-xl-4 col-lg-6">
+          <div class="mv-card h-100">
+            <div class="mv-card-header">
+              <div><h5>Active Prescriptions</h5><p>Current ongoing medications</p></div>
+              <a href="./prescriptions.html" class="small fw-semibold text-primary text-decoration-none">View All</a>
+            </div>
+            <div class="mv-card-body" id="patActiveRxList">
+              <p class="text-muted small">Loading prescriptions...</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-xl-4 col-lg-12">
+          <div class="mv-card h-100">
+            <div class="mv-card-header">
+              <div><h5>Recent Activity Timeline</h5><p>Health checks &amp; consultation logs</p></div>
+            </div>
+            <div class="mv-card-body">
+              <div class="activity-timeline" id="patActivityTimeline">
+                <p class="text-muted small mb-0">No recent activity yet.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Appointments Table -->
+      <div class="row">
+        <div class="col-12">
+          <div class="mv-card">
+            <div class="mv-card-header">
+              <div><h5>Recent Appointments</h5><p>Your upcoming &amp; past hospital visits</p></div>
+              <a href="./appointments.html" class="mv-btn-gradient text-decoration-none">Manage Appointments</a>
+            </div>
+            <div class="mv-card-body">
+              <div class="table-responsive">
+                <table class="table mv-table mb-0">
+                  <thead>
+                    <tr>
+                      <th>Doctor</th>
+                      <th>Date &amp; Time Slot</th>
+                      <th>Consultation Fee</th>
+                      <th>Mode</th>
+                      <th>Status</th>
+                      <th class="text-end">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="patRecentApptsBody">
+                    <tr data-keep-visible="true"><td colspan="6" class="text-center text-muted py-4">Loading appointments...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="admin-footer text-center py-3 border-top mt-auto">
+      <p class="text-muted mb-0" style="font-size:13px;">2026 © Medivibe, All Rights Reserved</p>
+    </footer>
+  </main>
+</div>
+
+<!-- Book Appointment Modal -->
+<div class="modal fade" id="patientBookModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4 shadow">
+      <div class="modal-header border-bottom px-4 py-3">
+        <h5 class="modal-title fw-bold"><i class="fa-solid fa-calendar-plus text-primary me-2"></i>Book Appointment</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="patientBookForm">
+        <div class="modal-body p-4">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Department</label>
+            <select id="patBookDept" class="form-select rounded-pill" required>
+              <option value="" selected disabled>Select Department</option>
+              <option value="Cardiology">Cardiology</option>
+              <option value="Neurology">Neurology</option>
+              <option value="Pediatrics">Pediatrics</option>
+              <option value="Orthopedics">Orthopedics</option>
+              <option value="Dermatology">Dermatology</option>
+              <option value="General Medicine">General Medicine</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Select Doctor</label>
+            <select id="patBookDoctor" class="form-select rounded-pill" required></select>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Preferred Date</label>
+              <input type="date" id="patBookDate" class="form-control rounded-pill" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Time Slot</label>
+              <select id="patBookSlot" class="form-select rounded-pill">
+                <option value="09:00 AM">09:00 AM</option>
+                <option value="10:30 AM" selected>10:30 AM</option>
+                <option value="12:00 PM">12:00 PM</option>
+                <option value="03:00 PM">03:00 PM</option>
+                <option value="05:00 PM">05:00 PM</option>
+              </select>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Consultation Mode</label>
+            <select id="patBookMode" class="form-select rounded-pill">
+              <option value="In-Person Visit">In-Person Visit</option>
+              <option value="Online Consultation">Online Consultation</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label small fw-semibold">Symptoms / Reason for Visit</label>
+            <textarea id="patBookSymptoms" class="form-control rounded-4" rows="2" placeholder="Describe your symptoms..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer border-top px-4 py-3">
+          <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="mv-btn-gradient">Confirm Booking</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Offcanvas Appointment Details Drawer -->
+<div class="offcanvas offcanvas-end border-0 shadow" tabindex="-1" id="patApptDrawer">
+  <div class="offcanvas-header border-bottom">
+    <h5 class="offcanvas-title fw-bold">Appointment Details</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+  </div>
+  <div class="offcanvas-body" id="patApptDrawerBody"></div>
+</div>
+
+<!-- Quick Message Doctor Modal -->
+<div class="modal fade" id="quickMsgModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4 shadow">
+      <div class="modal-header border-bottom">
+        <h5 class="modal-title fw-bold">Message <span id="msgDocModalName">Doctor</span></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="quickMsgForm">
+        <div class="modal-body p-4">
+          <textarea id="quickMsgInput" class="form-control rounded-4" rows="3" placeholder="Write your message or follow-up question..." required></textarea>
+        </div>
+        <div class="modal-footer border-top">
+          <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="mv-btn-gradient">Send Message</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.min.js" crossorigin="anonymous"></script>
+<script type="module" src="./patient-portal.js"></script>
+</body>
+</html>

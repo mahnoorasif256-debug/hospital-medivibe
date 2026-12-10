@@ -26,12 +26,13 @@ if (registerPatientBtn) {
     const fullName = document.getElementById('patientNameInput')?.value.trim();
     const mrn = document.getElementById('autoMrnField')?.value.trim();
     const age = document.getElementById('patientAgeInput')?.value.trim();
+    const gender = document.getElementById('patientGenderInput')?.value?.trim() || "";
     const bloodGroup = document.getElementById('patientBloodInput')?.value;
     const emergencyContact = document.getElementById('patientContactInput')?.value.trim();
     const allergies = document.getElementById('patientAllergiesInput')?.value.trim() || "None";
 
-    if (!fullName || !age || !bloodGroup || !emergencyContact) {
-      alert("Barah-e-karam tamam zaroori fields (Name, Age, Blood Group, Contact) pur karein.");
+    if (!fullName || !age || !gender || !bloodGroup || !emergencyContact) {
+      alert("Barah-e-karam tamam zaroori fields (Name, Age, Gender, Blood Group, Contact) pur karein.");
       return;
     }
 
@@ -40,9 +41,11 @@ if (registerPatientBtn) {
         fullName,
         mrn,
         age: Number(age),
+        gender,
         bloodGroup,
         emergencyContact,
         allergies,
+        status: "Active",
         createdAt: new Date().toISOString()
       });
 
@@ -125,7 +128,7 @@ function renderPatientsPage() {
         </td>
         <td><span class="fw-semibold text-primary">#${cleanMrn}</span></td>
         <td><span class="badge bg-danger-subtle text-danger">${p.bloodGroup}</span></td>
-        <td class="text-muted fs-7">${p.age} Years</td>
+        <td class="text-muted fs-7">${p.age || "—"} Years${p.gender ? ` · ${p.gender}` : ""}</td>
         <td class="text-muted fs-7">${p.emergencyContact}</td>
         <td class="text-muted fs-7">${regDate}</td>
         <td class="text-end pe-4">
@@ -187,6 +190,11 @@ function openEditPatientModal(patientId) {
   document.getElementById('editMrnField').value = p.mrn ? p.mrn.replace(/^#+/, '') : "MRN-0000";
   document.getElementById('editPatientNameInput').value = p.fullName || "";
   document.getElementById('editPatientAgeInput').value = p.age || "";
+  const genderEl = document.getElementById('editPatientGenderInput');
+  if (genderEl) {
+    const normG = (p.gender || "").trim().toLowerCase();
+    genderEl.value = normG === "female" ? "Female" : normG === "male" ? "Male" : "";
+  }
   document.getElementById('editPatientBloodInput').value = p.bloodGroup || "";
   document.getElementById('editPatientContactInput').value = p.emergencyContact || "";
   document.getElementById('editPatientAllergiesInput').value = p.allergies || "";
@@ -201,12 +209,13 @@ if (updatePatientBtn) {
     const patientId = document.getElementById('editPatientId').value;
     const fullName = document.getElementById('editPatientNameInput')?.value.trim();
     const age = document.getElementById('editPatientAgeInput')?.value.trim();
+    const gender = document.getElementById('editPatientGenderInput')?.value?.trim() || "";
     const bloodGroup = document.getElementById('editPatientBloodInput')?.value;
     const emergencyContact = document.getElementById('editPatientContactInput')?.value.trim();
     const allergies = document.getElementById('editPatientAllergiesInput')?.value.trim() || "None";
 
-    if (!fullName || !age || !bloodGroup || !emergencyContact) {
-      alert("Barah-e-karam tamam zaroori fields (Name, Age, Blood Group, Contact) pur karein.");
+    if (!fullName || !age || !gender || !bloodGroup || !emergencyContact) {
+      alert("Barah-e-karam tamam zaroori fields (Name, Age, Gender, Blood Group, Contact) pur karein.");
       return;
     }
 
@@ -214,6 +223,7 @@ if (updatePatientBtn) {
       await updateDoc(doc(db, "patients", patientId), {
         fullName,
         age: Number(age),
+        gender,
         bloodGroup,
         emergencyContact,
         allergies
@@ -289,7 +299,9 @@ async function loadPatientProfile() {
 
     if (document.getElementById('ppName')) document.getElementById('ppName').textContent = p.fullName || "Unknown Patient";
     if (document.getElementById('ppMrn')) document.getElementById('ppMrn').textContent = "#" + (p.mrn ? p.mrn.replace(/^#+/, '') : "MRN-0000");
-    if (document.getElementById('ppAgeGender')) document.getElementById('ppAgeGender').textContent = (p.age || "—") + " Years";
+    if (document.getElementById('ppAgeGender')) {
+      document.getElementById('ppAgeGender').textContent = (p.age || "—") + " Years" + (p.gender ? ` · ${p.gender}` : "");
+    }
     if (document.getElementById('ppBloodGroup')) document.getElementById('ppBloodGroup').textContent = p.bloodGroup || "N/A";
     if (document.getElementById('ppContact')) document.getElementById('ppContact').textContent = p.emergencyContact || "—";
     if (document.getElementById('ppRegDate')) document.getElementById('ppRegDate').textContent = p.createdAt ? new Date(p.createdAt).toLocaleDateString() : "2026";
@@ -309,21 +321,32 @@ async function loadPatientProfile() {
   }
 }
 
-// 5. Patient Search Filter Logic
+// 5. Patient Search & Gender Filter Logic
 const patientSearchInput = document.getElementById('patientSearchInput');
-if (patientSearchInput) {
-  patientSearchInput.addEventListener('input', (e) => {
-    const searchTerm = e.target.value.toLowerCase().trim();
+const patientGenderFilter = document.getElementById('patientGenderFilter');
 
-    filteredPatientsCache = allPatientsCache.filter(p => {
-      const fullName = (p.fullName || '').toLowerCase();
-      const mrn = (p.mrn || '').toLowerCase();
-      return fullName.includes(searchTerm) || mrn.includes(searchTerm);
-    });
+function applyPatientFilters() {
+  const searchTerm = (patientSearchInput?.value || '').toLowerCase().trim();
+  const genderTerm = (patientGenderFilter?.value || '').toLowerCase().trim();
 
-    patientsCurrentPage = 1;
-    renderPatientsPage();
+  filteredPatientsCache = allPatientsCache.filter(p => {
+    const fullName = (p.fullName || '').toLowerCase();
+    const mrn = (p.mrn || '').toLowerCase();
+    const pGender = (p.gender || '').trim().toLowerCase();
+    const matchesSearch = !searchTerm || fullName.includes(searchTerm) || mrn.includes(searchTerm);
+    const matchesGender = !genderTerm || pGender === genderTerm;
+    return matchesSearch && matchesGender;
   });
+
+  patientsCurrentPage = 1;
+  renderPatientsPage();
+}
+
+if (patientSearchInput) {
+  patientSearchInput.addEventListener('input', applyPatientFilters);
+}
+if (patientGenderFilter) {
+  patientGenderFilter.addEventListener('change', applyPatientFilters);
 }
 
 window.addEventListener('DOMContentLoaded', () => {

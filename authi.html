@@ -9,7 +9,7 @@
     <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
     <link rel="stylesheet" href="authi.css">
 </head>
-<body>
+<body class="auth-checking">
 
     <div class="auth-wrapper">
         <div class="auth-card">
@@ -25,20 +25,20 @@
             <div class="auth-body">
                 
                 <div class="role-pills">
-                    <button class="role-pill active" data-role="DOCTOR">
+                    <button type="button" class="role-pill active" data-role="DOCTOR">
                         <i class="ri-user-md-line"></i> Doctor
                     </button>
-                    <button class="role-pill" data-role="PATIENT">
+                    <button type="button" class="role-pill" data-role="PATIENT">
                         <i class="ri-user-3-line"></i> Patient
                     </button>
-                    <button class="role-pill" data-role="ADMIN">
+                    <button type="button" class="role-pill" data-role="ADMIN">
                         <i class="ri-shield-user-line"></i> Admin
                     </button>
                 </div>
 
                 <div class="auth-nav">
-                    <button id="tab-login" class="nav-tab active">Sign In</button>
-                    <button id="tab-signup" class="nav-tab">Register</button>
+                    <button type="button" id="tab-login" class="nav-tab active">Sign In</button>
+                    <button type="button" id="tab-signup" class="nav-tab">Register</button>
                 </div>
 
                 <div id="alert-box" class="alert hidden"></div>
@@ -77,12 +77,28 @@
 
                     <div class="input-field">
                         <i class="ri-lock-line"></i>
-                        <input type="password" id="signup-password" required placeholder="Password (Min 6 characters)">
+                        <input type="password" id="signup-password" minlength="6" required placeholder="Password (Min 6 characters)">
                     </div>
 
                     <div class="input-field" id="license-wrapper">
                         <i class="ri-hospital-line"></i>
                         <input type="text" id="signup-license" placeholder="Medical License ID">
+                    </div>
+
+                    <div class="input-field" id="department-wrapper">
+                        <i class="ri-stethoscope-line"></i>
+                        <select id="signup-department" required>
+                            <option value="" disabled selected>Select Department</option>
+                        </select>
+                    </div>
+
+                    <div class="input-field hidden" id="gender-wrapper">
+                        <i class="ri-user-heart-line"></i>
+                        <select id="signup-gender">
+                            <option value="" disabled selected>Select Gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                        </select>
                     </div>
 
                     <button type="submit" id="signup-btn" class="btn-primary">

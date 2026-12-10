@@ -40,27 +40,59 @@ async function uploadToCloudinary(file) {
 }
 
 // ================= AUTHENTICATION CHECK =================
-onAuthStateChanged(auth, async (user) => {
+let profileLoaded = false;
+async function verifyAdminProfileAuth() {
+    if (typeof auth.authStateReady === "function") {
+        await auth.authStateReady();
+    }
+    const user = auth.currentUser;
     if (!user) {
-        window.location.replace("../errorpage/errpage.html");
+        window.location.replace("../authi.html?role=ADMIN");
         return;
     }
 
     try {
         const userDocRef = doc(db, "users", user.uid);
         const userDocSnap = await getDoc(userDocRef);
+        const role = userDocSnap.exists() ? (userDocSnap.data().role || "").toUpperCase().trim() : "";
 
-        if (!userDocSnap.exists() || userDocSnap.data().role !== "ADMIN") {
+        if (!userDocSnap.exists()) {
             await signOut(auth);
-            window.location.replace("../errorpage/errpage.html");
-        } else {
-            document.body.style.display = "block";
+            window.location.replace("../authi.html?role=ADMIN");
+            return;
+        }
+
+        if (role !== "ADMIN") {
+            if (role === "DOCTOR") window.location.replace("../doctor-dashboard/doctor-dashboard.html");
+            else if (role === "PATIENT") window.location.replace("../patient-dashboard/patient-dashboard.html");
+            else {
+                await signOut(auth);
+                window.location.replace("../authi.html");
+            }
+            return;
+        }
+
+        document.body.style.display = "block";
+        if (!profileLoaded) {
+            profileLoaded = true;
             loadAdminProfile(user.uid);
         }
     } catch (err) {
         console.error("Auth check error:", err);
-        window.location.replace("../errorpage/errpage.html");
+        window.location.replace("../authi.html?role=ADMIN");
     }
+}
+
+onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+        window.location.replace("../authi.html?role=ADMIN");
+        return;
+    }
+    await verifyAdminProfileAuth();
+});
+
+window.addEventListener("pageshow", () => {
+    verifyAdminProfileAuth();
 });
 
 // ================= LOAD ADMIN PROFILE DATA =================

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ask Health Questions — Medivibe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../admin-dashbaord/admin.css">
+  <link rel="stylesheet" href="./patient.css">
+</head>
+<body>
+<div class="dashboard-container">
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <img src="../images/image.png" alt="Medivibe icon" class="footer-logo-icon" style="width:45px;height:auto;">
+      <h2>Medivibe</h2>
+      <button class="sidebar-collapse-btn" id="sidebarCollapseBtn"><i class="fa-solid fa-angle-left"></i></button>
+    </div>
+    <div class="user-card">
+      <div class="avatar js-pat-initials">PT</div>
+      <div class="user-info"><h4 class="js-pat-name">Patient</h4><p>Patient Portal</p><span class="role-badge"><i class="fa-solid fa-heart-pulse"></i> Role: Patient</span></div>
+    </div>
+    <div class="menu-section">
+      <span class="menu-label">PATIENT WORKSPACE</span>
+      <ul class="nav-list">
+        <li class="nav-item"><a href="./patient-dashboard.html" class="nav-link"><i class="fa-solid fa-border-all"></i><span>Overview</span></a></li>
+        <li class="nav-item"><a href="./appointments.html" class="nav-link"><i class="fa-solid fa-calendar-check"></i><span>Appointments</span></a></li>
+        <li class="nav-item"><a href="./doctors.html" class="nav-link"><i class="fa-solid fa-user-doctor"></i><span>Doctors</span></a></li>
+        <li class="nav-item"><a href="./prescriptions.html" class="nav-link"><i class="fa-solid fa-file-prescription"></i><span>Prescriptions</span></a></li>
+        <li class="nav-item"><a href="./invoices.html" class="nav-link"><i class="fa-solid fa-file-invoice-dollar"></i><span>Invoices &amp; Billing</span></a></li>
+        <li class="nav-item dropdown">
+          <a href="javascript:void(0)" class="nav-link dropdown-toggle"><i class="fa-solid fa-heart-pulse"></i><span>Health Tracking</span></a>
+          <ul class="sub-menu"><li><a href="./vitals-dashboard.html">Vitals Dashboard</a></li><li><a href="./health-reports.html">Health Reports</a></li></ul>
+        </li>
+        <li class="nav-item dropdown">
+          <a href="javascript:void(0)" class="nav-link dropdown-toggle"><i class="fa-solid fa-robot"></i><span>AI Assistant</span></a>
+          <ul class="sub-menu"><li><a href="./ai-ask-questions.html">Ask Health Questions</a></li><li><a href="./ai-suggestions.html">AI Suggestions</a></li></ul>
+        </li>
+        <li class="nav-item"><a href="./settings.html" class="nav-link"><i class="fa-solid fa-gear"></i><span>Settings</span></a></li>
+      </ul>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="main-header">
+      <button type="button" class="sidebar-toggle-btn" id="sidebarToggleBtn"><i class="fa-solid fa-bars"></i></button>
+      <div class="header-search"><input type="text" placeholder="Search health topics..." /><i class="fa-solid fa-magnifying-glass search-icon"></i></div>
+      <div class="header-actions">
+        <div class="dropdown notification-dropdown">
+          <button type="button" class="notification-btn border-0 bg-transparent p-0 position-relative" id="notifDropdown" data-bs-toggle="dropdown"><i class="fa-regular fa-bell"></i><span class="notification-dot"></span></button>
+          <div class="dropdown-menu dropdown-menu-end notif-dropdown-menu shadow-lg border-0 p-0">
+            <div class="notif-header d-flex align-items-center justify-content-between px-3 py-2 border-bottom">
+              <h6 class="m-0 fw-bold fs-6">Notifications</h6>
+              <a href="#" id="notifMarkAll" class="small text-primary text-decoration-none">Mark all read</a>
+            </div>
+            <div class="notif-body" id="notifContainer"></div>
+          </div>
+        </div>
+        <label class="ui-switch" title="Toggle Theme"><input type="checkbox" id="theme-toggle"><div class="slider"><div class="circle"></div></div></label>
+        <div class="dropdown profile-dropdown">
+          <a href="#" class="profile-toggle" data-bs-toggle="dropdown">
+            <img src="../images/testimonials-1.jpg" class="avatar-img js-pat-avatar" alt="Patient">
+            <div class="user-info-text"><span class="user-name js-pat-name">Patient</span><span class="user-role">Patient Portal</span></div>
+            <i class="fa-solid fa-chevron-down dropdown-arrow"></i>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 p-2" style="width:220px;">
+            <li><a class="dropdown-item rounded py-2" href="./settings.html"><i class="fa-regular fa-user me-2 text-primary"></i> Profile Settings</a></li>
+            <li><hr class="dropdown-divider my-2"></li>
+            <li><a class="dropdown-item rounded py-2 text-danger fw-medium" href="#" id="logout-btn"><i class="fa-solid fa-arrow-right-from-bracket me-2"></i> Log Out</a></li>
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <div class="container-fluid px-4 py-4" id="patientAiAskPage">
+      <div class="mb-4">
+        <h2 class="fw-bold mb-1" style="font-size:24px;">Ask Health Questions</h2>
+        <p class="text-muted mb-0" style="font-size:13.5px;">Interactive health companion to help prepare for appointments and understand reports.</p>
+      </div>
+
+      <div class="mv-card p-4 mb-3">
+        <div class="d-flex align-items-center gap-3 p-3 rounded-4 bg-primary-subtle bg-opacity-25 border border-primary-subtle mb-3">
+          <div class="stat-icon stat-icon-primary"><i class="fa-solid fa-robot"></i></div>
+          <div>
+            <h6 class="fw-bold mb-0">Hi, I'm your Medivibe Health Assistant</h6>
+            <small class="text-muted">Educational guidance only — always consult a licensed Medivibe physician for medical diagnosis or emergencies.</small>
+          </div>
+        </div>
+
+        <div class="ai-chat-window mb-3" id="aiChatStream">
+          <div class="chat-bubble bot">
+            Hello! Ask me about your lab reports, blood pressure targets, or questions to prepare for your next doctor visit.
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <button type="button" class="prompt-chip">Explain my lab report</button>
+          <button type="button" class="prompt-chip">What should I ask my doctor?</button>
+          <button type="button" class="prompt-chip">Tips for healthy blood pressure</button>
+        </div>
+
+        <form id="aiChatForm" class="d-flex gap-2">
+          <input type="text" id="aiChatInput" class="form-control rounded-pill px-4" placeholder="Type your health question..." required>
+          <button type="submit" class="mv-btn-gradient px-4"><i class="fa-solid fa-paper-plane me-1"></i>Send</button>
+        </form>
+      </div>
+    </div>
+
+    <footer class="admin-footer text-center py-3 border-top mt-auto">
+      <p class="text-muted mb-0" style="font-size:13px;">2026 © Medivibe, All Rights Reserved</p>
+    </footer>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.min.js" crossorigin="anonymous"></script>
+<script type="module" src="./patient-portal.js"></script>
+</body>
+</html>

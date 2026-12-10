@@ -1,29 +1,82 @@
 import { auth, db } from "./firebase.config.js"; 
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-import { doc, getDoc , collection, getDocs, onSnapshot, query, where, orderBy, limit, updateDoc, writeBatch } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { doc, getDoc, setDoc, collection, getDocs, addDoc, onSnapshot, query, where, orderBy, limit, updateDoc, writeBatch } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
 // ================= AUTHENTICATION CHECK =================
-onAuthStateChanged(auth, async (user) => {
-    if (!user) {
-        window.location.replace("../errorpage/errpage.html");
-        return;
+function getRootPrefix() {
+    const p = window.location.pathname;
+    return /\/admin-dashbaord\/(doctors|pateint|appointment)\//.test(p) ? "../../" : "../";
+}
+
+function redirectToRoleDashboard(role) {
+    const base = getRootPrefix();
+    const r = (role || "").toUpperCase().trim();
+    if (r === "ADMIN") {
+        window.location.replace(base + "admin-dashbaord/admin.html");
+    } else if (r === "DOCTOR") {
+        window.location.replace(base + "doctor-dashboard/doctor-dashboard.html");
+    } else if (r === "PATIENT") {
+        window.location.replace(base + "patient-dashboard/patient-dashboard.html");
+    } else {
+        window.location.replace(base + "authi.html");
     }
+}
+
+let adminVerifyInFlight = false;
+async function verifyAdminSession() {
+    if (adminVerifyInFlight) return;
+    adminVerifyInFlight = true;
+    document.body.style.display = "none";
 
     try {
+        if (typeof auth.authStateReady === "function") {
+            await auth.authStateReady();
+        }
+        const user = auth.currentUser;
+        if (!user) {
+            window.location.replace(getRootPrefix() + "authi.html?role=ADMIN");
+            return;
+        }
+
         const userDocRef = doc(db, "users", user.uid);
         const userDocSnap = await getDoc(userDocRef);
 
-        if (!userDocSnap.exists() || userDocSnap.data().role !== "ADMIN") {
+        if (!userDocSnap.exists()) {
             await signOut(auth);
-            window.location.replace("../errorpage/errpage.html");
-        } else {
-            document.body.style.display = "block";
-            console.log("Admin verified, access granted.");
+            window.location.replace(getRootPrefix() + "authi.html?role=ADMIN");
+            return;
         }
+
+        const role = (userDocSnap.data().role || "").toUpperCase().trim();
+        if (role !== "ADMIN") {
+            redirectToRoleDashboard(role);
+            return;
+        }
+
+        document.body.style.display = "block";
     } catch (err) {
         console.error("Security check error:", err);
-        window.location.replace("../errorpage/errpage.html");
+        window.location.replace(getRootPrefix() + "authi.html?role=ADMIN");
+    } finally {
+        adminVerifyInFlight = false;
     }
+}
+
+onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+        document.body.style.display = "none";
+        window.location.replace(getRootPrefix() + "authi.html?role=ADMIN");
+        return;
+    }
+    await verifyAdminSession();
+});
+
+window.addEventListener("pagehide", () => {
+    document.body.style.display = "none";
+});
+
+window.addEventListener("pageshow", () => {
+    verifyAdminSession();
 });
 
 
@@ -37,16 +90,8 @@ if (logoutBtn) {
 
         try {
             await signOut(auth); // Firebase se session khatam karega
-            console.log("Admin successfully logged out.");
-            
-            // Absolute path use karein taake har page se theek redirect ho
-          // window.location.replace(new URL("../authi.html", import.meta.url).href);
-          // Is line ko yeh kar dein:
-// Yeh code local aur live dono jagah khud hi sahi path utha lega
-const isGitHubPages = window.location.hostname.includes("github.io");
-const basePath = isGitHubPages ? "/hospital-medivibe" : "";
-window.location.replace(basePath + "/authi.html");
-
+            document.body.style.display = "none";
+            window.location.replace(getRootPrefix() + "authi.html?role=ADMIN");
         } catch (error) {
             console.error("Logout error:", error);
             alert("Logout nahi ho saka: " + error.message);
@@ -69,39 +114,6 @@ const HOSPITAL_DEPARTMENTS = [
   "General Medicine",
   "ENT (Ear, Nose, Throat)"
 ];
-
-// Function to automatically populate all department dropdowns across the entire project
-function initDynamicDepartmentDropdowns() {
-  // Target all department select IDs used in modals or filters
-  // NOTE: #bookDepartment aur #filterDepartment ko yahan se hata diya gaya hai —
-  // yeh dono appointment.js dwara doctors ke real specialization se dynamically
-  // populate hotay hain. Yahan static list dalna un dropdowns ko overwrite kar
-  // deta tha aur naye added doctors dropdown mein show nahi hotay thay.
-  const departmentSelects = document.querySelectorAll('#newDeptName, #editDeptName');
-
-  departmentSelects.forEach(selectElement => {
-    // Save the default first option (e.g., "Select Department" or "All Departments")
-    const defaultOption = selectElement.options.length > 0 
-      ? selectElement.options[0].outerHTML 
-      : '<option value="" disabled selected>Select Department</option>';
-
-    // Clear existing options and set default
-    selectElement.innerHTML = defaultOption;
-
-    // Dynamically inject options from the central array
-    HOSPITAL_DEPARTMENTS.forEach(dept => {
-      const option = document.createElement('option');
-      option.value = dept;
-      option.textContent = dept;
-      selectElement.appendChild(option);
-    });
-  });
-}
-
-// Run automatically when any page loads
-document.addEventListener('DOMContentLoaded', () => {
-  initDynamicDepartmentDropdowns();
-});
 
 
 
@@ -214,11 +226,119 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 
 // ================= DOCTORS DIRECTORY WIDGET (Dashboard) =================
-// NOTE: Firestore doctor documents mein abhi "rating" field nahi hai,
-// isliye jab wo field maujood na ho to 4.5 ko placeholder rating maana hai.
+function formatOverviewDrName(raw) {
+  const clean = (raw || "Unknown").replace(/^dr\.?\s*/i, "").trim();
+  return `Dr. ${clean || "Unknown"}`;
+}
+
+function getAdminDoctorState(data = {}) {
+  const approval = String(data.approvalStatus || "").toLowerCase().trim();
+  const status = String(data.status || "").toLowerCase().trim();
+  if (approval === "rejected" || status === "rejected") return "rejected";
+  if (approval === "pending" || status === "pending") return "pending";
+  if (data.isApproved === false && approval !== "approved" && status !== "approved" && status !== "active") {
+    return "pending";
+  }
+  return "approved";
+}
+
+window.quickApproveDoctorFromOverview = async function (doctorId) {
+  try {
+    const [uSnap, dSnap] = await Promise.all([
+      getDoc(doc(db, "users", doctorId)).catch(() => null),
+      getDoc(doc(db, "doctors", doctorId)).catch(() => null)
+    ]);
+    const baseData = { ...(dSnap?.exists() ? dSnap.data() : {}), ...(uSnap?.exists() ? uSnap.data() : {}) };
+    const cleanDept = (baseData.department || baseData.specialization || baseData.specialty || "General Medicine").trim();
+    const resolvedPhoto = (baseData.photoURL || baseData.avatar || baseData.profileImage || "").trim();
+    const approvalPayload = {
+      approvalStatus: "approved",
+      isApproved: true,
+      status: "active",
+      isActive: true,
+      department: cleanDept,
+      specialization: cleanDept,
+      specialty: cleanDept,
+      ...(resolvedPhoto ? { photoURL: resolvedPhoto, avatar: resolvedPhoto, profileImage: resolvedPhoto } : {})
+    };
+    const ops = [
+      setDoc(doc(db, "doctors", doctorId), {
+        uid: doctorId,
+        role: "DOCTOR",
+        fullName: baseData.fullName || "Doctor",
+        email: (baseData.email || "").toLowerCase(),
+        licenseId: baseData.licenseId || null,
+        createdAt: baseData.createdAt || new Date().toISOString(),
+        ...approvalPayload
+      }, { merge: true })
+    ];
+    if (uSnap?.exists()) {
+      ops.push(updateDoc(doc(db, "users", doctorId), approvalPayload));
+    } else {
+      ops.push(setDoc(doc(db, "users", doctorId), { uid: doctorId, role: "DOCTOR", ...baseData, ...approvalPayload }, { merge: true }));
+    }
+    await Promise.all(ops);
+
+    await addDoc(collection(db, "notifications"), {
+      title: "Account Approved",
+      message: "Your Doctor portal account has been approved by Admin. You can now sign in and manage patients.",
+      type: "system",
+      targetRole: "DOCTOR",
+      doctorId,
+      read: false,
+      createdAt: new Date().toISOString()
+    });
+    await loadTopDoctorsWidget();
+    await loadLiveDashboardStats();
+  } catch (err) {
+    console.error("Quick approve error:", err);
+  }
+};
+
+async function backfillDoctorsFromUsers(usersDocs, docsMap) {
+  const ops = [];
+  usersDocs.forEach((u) => {
+    if ((u.role || "").toLowerCase().trim() !== "doctor") return;
+    const key = (u.uid || u.id || "").trim();
+    if (!key) return;
+    const existing = docsMap.get(key);
+    const resolvedPhoto = (u.photoURL || u.avatar || u.profileImage || existing?.photoURL || existing?.avatar || existing?.profileImage || "").trim();
+    const cleanDept = (u.department || existing?.department || u.specialization || existing?.specialization || u.specialty || existing?.specialty || "General Medicine").trim();
+    const state = getAdminDoctorState(existing ? { ...existing, ...u } : u);
+    const isApproved = state === "approved";
+    const needsSync =
+      !existing ||
+      !existing.uid ||
+      !existing.department ||
+      !existing.specialization ||
+      (resolvedPhoto && !existing.photoURL);
+    if (needsSync) {
+      ops.push(
+        setDoc(doc(db, "doctors", key), {
+          uid: key,
+          fullName: u.fullName || existing?.fullName || "Doctor",
+          email: (u.email || existing?.email || "").toLowerCase(),
+          department: cleanDept,
+          specialization: cleanDept,
+          specialty: cleanDept,
+          licenseId: u.licenseId ?? existing?.licenseId ?? null,
+          ...(resolvedPhoto ? { photoURL: resolvedPhoto, avatar: resolvedPhoto, profileImage: resolvedPhoto } : {}),
+          role: "DOCTOR",
+          approvalStatus: isApproved ? "approved" : state,
+          isApproved,
+          status: isApproved ? "active" : state,
+          isActive: isApproved,
+          createdAt: u.createdAt || existing?.createdAt || new Date().toISOString()
+        }, { merge: true }).catch(() => {})
+      );
+    }
+  });
+  if (ops.length > 0) await Promise.all(ops);
+}
+
 async function loadTopDoctorsWidget() {
   const container = document.getElementById('topDoctorsContainer');
-  if (!container) return; // is page pe doctors widget nahi hai
+  if (!container) return;
 
   function avatarUrl(name) {
     return `https://ui-avatars.com/api/?name=${encodeURIComponent(name || "Doctor")}&background=e0e7ff&color=4338ca&size=128`;
@@ -234,35 +354,82 @@ async function loadTopDoctorsWidget() {
   }
 
   try {
-    const doctorsQuery = query(collection(db, "users"), where("role", "==", "DOCTOR"));
-    const snapshot = await getDocs(doctorsQuery);
+    const [usersSnap, docsSnap] = await Promise.all([
+      getDocs(collection(db, "users")),
+      getDocs(collection(db, "doctors")).catch(() => ({ docs: [] }))
+    ]);
+    const usersDocs = usersSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    const doctorsDocsMap = new Map();
+    docsSnap.docs.forEach((d) => {
+      const data = { id: d.id, ...d.data() };
+      doctorsDocsMap.set((data.uid || d.id).trim(), data);
+    });
+    backfillDoctorsFromUsers(usersDocs, doctorsDocsMap).catch(() => {});
 
-    if (snapshot.empty) {
-      container.innerHTML = `<div class="col-12 text-center text-muted py-3">Koi doctor nahi mila.</div>`;
+    const mergedMap = new Map();
+    usersDocs.forEach((data) => {
+      if ((data.role || "").toLowerCase().trim() === "doctor") {
+        const key = (data.uid || data.id).trim();
+        mergedMap.set(key, { ...data, id: key });
+      }
+    });
+    docsSnap.docs.forEach((d) => {
+      const data = { id: d.id, ...d.data() };
+      const key = (data.uid || d.id).trim();
+      const existing = mergedMap.get(key);
+      const resolvedPhoto = (data.photoURL || data.avatar || data.profileImage || existing?.photoURL || existing?.avatar || existing?.profileImage || "").trim();
+      mergedMap.set(key, {
+        ...(existing || {}),
+        ...data,
+        ...(existing ? { approvalStatus: existing.approvalStatus || data.approvalStatus, isApproved: existing.isApproved ?? data.isApproved, status: existing.status || data.status } : {}),
+        id: key,
+        ...(resolvedPhoto ? { photoURL: resolvedPhoto, avatar: resolvedPhoto, profileImage: resolvedPhoto } : {})
+      });
+    });
+
+    const allDoctors = Array.from(mergedMap.values())
+      .sort((a, b) => {
+        const aPend = getAdminDoctorState(a) === "pending" ? 0 : 1;
+        const bPend = getAdminDoctorState(b) === "pending" ? 0 : 1;
+        return aPend - bPend;
+      });
+
+    if (allDoctors.length === 0) {
+      container.innerHTML = `<div class="col-12 text-center text-muted py-3">No doctors registered yet.</div>`;
       return;
     }
 
-    const doctors = snapshot.docs.slice(0, 4); // dashboard par sirf 4 dikhane hain
+    const doctors = allDoctors.slice(0, 4);
 
-    container.innerHTML = doctors.map((docSnap) => {
-      const data = docSnap.data();
-      const name = data.fullName ? `Dr. ${data.fullName}` : "Dr. Unknown";
-      const specialization = data.specialization || "General Practice";
+    container.innerHTML = doctors.map((data) => {
+      const name = formatOverviewDrName(data.fullName);
+      const specialization = (data.department || data.specialization || data.specialty || "General Medicine").trim();
       const rating = data.rating || 4.5;
-      const image = data.photoURL || avatarUrl(data.fullName);
+      const image = data.photoURL || data.avatar || data.profileImage || avatarUrl(data.fullName);
+      const isPending = getAdminDoctorState(data) === "pending";
 
       return `
         <div class="col-xl-3 col-md-6">
-          <div class="doctor-mini-card">
-            <img src="${image}" class="doctor-avatar" alt="${name}">
-            <div>
-              <p class="doctor-name">${name}</p>
-              <span class="doctor-spec-badge" style="background:#e0f2fe; color:#0284c7;">${specialization}</span>
-              <div class="doctor-stars">
-                ${starsHtml(rating)}
-                <span class="text-muted" style="font-size:11px;">(${rating})</span>
+          <div class="doctor-mini-card flex-column align-items-stretch">
+            <div class="d-flex align-items-center gap-3">
+              <img src="${image}" class="doctor-avatar" alt="${name}">
+              <div class="min-w-0">
+                <p class="doctor-name text-truncate mb-1">${name}</p>
+                <span class="doctor-spec-badge" style="background:#e0f2fe; color:#0284c7;">${specialization}</span>
+                <div class="doctor-stars mt-1">
+                  ${starsHtml(rating)}
+                  <span class="text-muted" style="font-size:11px;">(${rating})</span>
+                </div>
               </div>
             </div>
+            ${isPending ? `
+              <div class="d-flex align-items-center justify-content-between gap-2 mt-2 pt-2 border-top">
+                <span class="badge bg-warning-subtle text-warning rounded-pill" style="font-size:10.5px;">Pending Approval</span>
+                <button type="button" class="btn btn-success btn-sm rounded-pill px-3 py-1 fw-semibold" style="font-size:11px;" onclick="window.quickApproveDoctorFromOverview('${data.id}')">
+                  <i class="fa-solid fa-check me-1"></i>Approve
+                </button>
+              </div>
+            ` : ""}
           </div>
         </div>
       `;
@@ -282,6 +449,18 @@ function loadAppointmentsFromFirestore() {
     return `https://ui-avatars.com/api/?name=${encodeURIComponent(name || "User")}&background=e0e7ff&color=4338ca&size=64`;
   }
 
+  let doctorNameLookup = {};
+  onSnapshot(collection(db, "users"), (userSnap) => {
+    const nextMap = {};
+    userSnap.forEach((u) => {
+      const d = u.data();
+      if ((d.role || "").toUpperCase() === "DOCTOR") {
+        nextMap[u.id] = formatOverviewDrName(d.fullName);
+      }
+    });
+    doctorNameLookup = nextMap;
+  });
+
   onSnapshot(collection(db, "appointments"), (snapshot) => {
     tableBody.innerHTML = "";
 
@@ -295,21 +474,29 @@ function loadAppointmentsFromFirestore() {
     }
 
     const docs = snapshot.docs.slice().sort((a, b) => {
-      const da = a.data().createdAt?.toMillis ? a.data().createdAt.toMillis() : 0;
-      const db_ = b.data().createdAt?.toMillis ? b.data().createdAt.toMillis() : 0;
+      const da = a.data().createdAt?.toMillis ? a.data().createdAt.toMillis() : (new Date(a.data().createdAt || 0).getTime() || 0);
+      const db_ = b.data().createdAt?.toMillis ? b.data().createdAt.toMillis() : (new Date(b.data().createdAt || 0).getTime() || 0);
       return db_ - da;
     });
 
-    docs.forEach((docSnap) => {
+    docs.slice(0, 8).forEach((docSnap) => {
       const appt = docSnap.data();
       let badgeClass = "status-checked-in";
-      if (appt.status === "Pending") badgeClass = "status-checked-in";
-      else if (appt.status === "Confirmed") badgeClass = "status-in-consultation";
-      else if (appt.status === "Completed") badgeClass = "status-completed";
-      else if (appt.status === "Cancelled") badgeClass = "status-cancelled";
+      const st = (appt.status || "Pending").toLowerCase();
+      if (st === "pending" || st === "scheduled") badgeClass = "status-checked-in";
+      else if (st === "confirmed") badgeClass = "status-in-consultation";
+      else if (st === "completed") badgeClass = "status-completed";
+      else if (st === "cancelled") badgeClass = "status-cancelled";
+
+      const resolvedDocName =
+        (appt.doctorName && !/^[A-Za-z0-9]{20,}$/.test(appt.doctorName) ? appt.doctorName : null) ||
+        doctorNameLookup[appt.doctorId] ||
+        doctorNameLookup[appt.doctor] ||
+        (appt.doctor && !/^[A-Za-z0-9]{20,}$/.test(appt.doctor) ? appt.doctor : null) ||
+        "Assigned Doctor";
 
       const dateTimeDisplay = appt.date
-        ? `${appt.date}<br><span class="text-muted" style="font-size:11.5px;">${appt.time || ''}</span>`
+        ? `${appt.date}<br><span class="text-muted" style="font-size:11.5px;">${appt.time || appt.timeSlot || ''}</span>`
         : 'N/A';
 
       const row = document.createElement('tr');
@@ -325,10 +512,10 @@ function loadAppointmentsFromFirestore() {
         </td>
         <td>
           <div class="mv-person">
-            <img src="${avatarUrl(appt.doctorName)}" alt="">
+            <img src="${avatarUrl(resolvedDocName)}" alt="">
             <div>
-              <span class="name">${appt.doctorName || 'N/A'}</span>
-              <span class="sub">${appt.reason ? appt.reason.slice(0, 24) : 'General'}</span>
+              <span class="name">${resolvedDocName}</span>
+              <span class="sub">${appt.reason ? appt.reason.slice(0, 24) : 'Consultation'}</span>
             </div>
           </div>
         </td>
@@ -430,104 +617,141 @@ if (themeToggle) {
 
 // ================= NOTIFICATIONS (Firebase Firestore, Real-time) =================
 (function () {
-  const notifContainers = [
-    document.getElementById('notifContainer'),
-    document.getElementById('notifications-container')
-  ].filter(Boolean);
+  const dropdownContainer = document.getElementById('notifContainer');
+  const fullPageContainer = document.getElementById('notifications-container');
+  const notifContainers = [dropdownContainer, fullPageContainer].filter(Boolean);
   const notifDot = document.querySelector('.notification-dot');
   const markAllBtn = document.getElementById('mark-all-read') || document.getElementById('notifMarkAll');
   const clearAllBtn = document.getElementById('clear-all');
 
   if (!notifContainers.length) return;
 
-  // Latest snapshot kept in memory so Mark-all/Clear-all/click-to-read
-  // know exactly which Firestore doc ids to act on.
-  let liveNotifications = [];
-
-  // ---- Icon shown when a notification has no avatar image ----
-  const TYPE_ICON = {
-    appointment: { icon: 'fa-calendar-check',        bg: '#e0f2fe', color: '#0284c7' },
-    message:     { icon: 'fa-comment-dots',          bg: '#ede9fe', color: '#7c3aed' },
-    report:      { icon: 'fa-file-medical',          bg: '#dcfce7', color: '#16a34a' },
-    alert:       { icon: 'fa-triangle-exclamation',  bg: '#fee2e2', color: '#dc2626' },
-    system:      { icon: 'fa-gear',                  bg: '#f1f5f9', color: '#475569' },
-    default:     { icon: 'fa-bell',                  bg: '#f1f5f9', color: '#475569' }
-  };
-
-  // ---- "x mins/hrs/days ago" helper (accepts Firestore Timestamp, {seconds}, Date, or string) ----
-  function timeAgo(value) {
-    if (!value) return '';
-    const date = value.toDate ? value.toDate()
-               : value.seconds ? new Date(value.seconds * 1000)
-               : new Date(value);
-    if (isNaN(date.getTime())) return '';
-
-    const seconds = Math.floor((Date.now() - date.getTime()) / 1000);
-    if (seconds < 60) return 'Just now';
-    const minutes = Math.floor(seconds / 60);
-    if (minutes < 60) return `${minutes} min${minutes > 1 ? 's' : ''} ago`;
-    const hours = Math.floor(minutes / 60);
-    if (hours < 24) return `${hours} hr${hours > 1 ? 's' : ''} ago`;
-    const days = Math.floor(hours / 24);
-    if (days < 7) return `${days} day${days > 1 ? 's' : ''} ago`;
-    return date.toLocaleDateString();
+  // Inject "Mark all read" button into dropdown header if absent
+  const notifHeader = document.querySelector('.notif-dropdown-menu .notif-header');
+  if (notifHeader && !notifHeader.querySelector('.notif-mark-all') && !document.getElementById('notifMarkAll')) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'notif-mark-all';
+    btn.id = 'notifMarkAll';
+    btn.textContent = 'Mark all read';
+    notifHeader.appendChild(btn);
   }
 
-  function avatarOrIcon(notif) {
+  let liveNotifications = [];
+
+  const TYPE_ICON = {
+    appointment: { icon: 'fa-calendar-check',       bg: '#e0f2fe', color: '#0284c7' },
+    schedule:    { icon: 'fa-calendar-days',        bg: '#e0f2fe', color: '#0284c7' },
+    message:     { icon: 'fa-comment-dots',         bg: '#ede9fe', color: '#7c3aed' },
+    report:      { icon: 'fa-file-medical',         bg: '#dcfce7', color: '#16a34a' },
+    alert:       { icon: 'fa-triangle-exclamation', bg: '#fee2e2', color: '#dc2626' },
+    system:      { icon: 'fa-gear',                 bg: '#f1f5f9', color: '#475569' },
+    default:     { icon: 'fa-bell',                 bg: '#e0f2fe', color: '#0284c7' }
+  };
+
+  function toMillis(value) {
+    if (!value) return 0;
+    if (typeof value.toMillis === 'function') return value.toMillis();
+    if (value.seconds) return value.seconds * 1000;
+    const t = new Date(value).getTime();
+    return isNaN(t) ? 0 : t;
+  }
+
+  function timeAgo(value) {
+    const ms = toMillis(value);
+    if (!ms) return 'Just now';
+    const seconds = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+    if (seconds < 60) return 'Just now';
+    const minutes = Math.floor(seconds / 60);
+    if (minutes < 60) return `${minutes}m ago`;
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return `${hours}h ago`;
+    const days = Math.floor(hours / 24);
+    if (days < 7) return `${days}d ago`;
+    return new Date(ms).toLocaleDateString();
+  }
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+
+  function compactAvatarOrIcon(notif) {
     if (notif.avatar) {
-      return `<img src="${notif.avatar}" alt="${notif.title || ''}" class="rounded-circle me-3" width="45" height="45" style="object-fit: cover;">`;
+      return `<img src="${notif.avatar}" alt="" class="notif-item-icon" style="object-fit: cover;">`;
     }
     const cfg = TYPE_ICON[notif.type] || TYPE_ICON.default;
     return `
-      <div class="me-3 d-flex align-items-center justify-content-center rounded-circle"
-           style="width:45px; height:45px; flex-shrink:0; background:${cfg.bg}; color:${cfg.color};">
+      <div class="notif-item-icon" style="background:${cfg.bg}; color:${cfg.color};">
+        <i class="fa-solid ${cfg.icon}"></i>
+      </div>`;
+  }
+
+  function fullAvatarOrIcon(notif) {
+    if (notif.avatar) {
+      return `<img src="${notif.avatar}" alt="" class="rounded-circle me-3 flex-shrink-0" width="40" height="40" style="object-fit: cover;">`;
+    }
+    const cfg = TYPE_ICON[notif.type] || TYPE_ICON.default;
+    return `
+      <div class="me-3 d-flex align-items-center justify-content-center rounded-circle flex-shrink-0"
+           style="width:40px; height:40px; background:${cfg.bg}; color:${cfg.color}; font-size:15px;">
         <i class="fa-solid ${cfg.icon}"></i>
       </div>`;
   }
 
   function renderNotifications() {
     if (liveNotifications.length === 0) {
-      const emptyHtml = `<p class="text-center text-muted py-4 mb-0">No new notifications</p>`;
-      notifContainers.forEach(container => { container.innerHTML = emptyHtml; });
+      if (dropdownContainer) dropdownContainer.innerHTML = `<div class="text-center text-muted py-4 small">No notifications yet.</div>`;
+      if (fullPageContainer) fullPageContainer.innerHTML = `<p class="text-center text-muted py-4 mb-0">No notifications yet.</p>`;
       updateBadge();
       return;
     }
 
-    const listHtml = liveNotifications.map(notif => `
-      <div class="d-flex align-items-center justify-content-between p-3 border-bottom notif-row ${notif.read ? 'mb-2' : 'bg-light rounded-3 mb-2 border-0'}" data-id="${notif.id}" style="cursor:pointer;">
-        <div class="d-flex align-items-center">
-          ${avatarOrIcon(notif)}
-          <div>
-            <h6 class="fw-bold mb-1 text-dark">${notif.title || 'Notification'} <span class="fw-normal text-muted small">${notif.message || ''}</span></h6>
-            <small class="text-muted"><i class="fa-regular fa-clock me-1"></i>${timeAgo(notif.createdAt)}</small>
+    if (dropdownContainer) {
+      dropdownContainer.innerHTML = liveNotifications.slice(0, 10).map(notif => `
+        <div class="notif-dropdown-item ${notif.read ? '' : 'unread'}" data-id="${notif.id}">
+          ${compactAvatarOrIcon(notif)}
+          <div class="notif-item-content">
+            <div class="notif-item-title">${escapeHtml(notif.title || 'Notification')}</div>
+            ${notif.message ? `<div class="notif-item-msg">${escapeHtml(notif.message)}</div>` : ''}
+            <div class="notif-item-time"><i class="fa-regular fa-clock me-1"></i>${timeAgo(notif.createdAt)}</div>
+          </div>
+          ${!notif.read ? '<span class="notif-unread-dot" title="Unread"></span>' : ''}
+        </div>
+      `).join('');
+    }
+
+    if (fullPageContainer) {
+      fullPageContainer.innerHTML = liveNotifications.map(notif => `
+        <div class="d-flex align-items-center justify-content-between p-3 border-bottom notif-row ${notif.read ? 'mb-2' : 'bg-light rounded-3 mb-2 border-0'}" data-id="${notif.id}" style="cursor:pointer;">
+          <div class="d-flex align-items-center min-w-0">
+            ${fullAvatarOrIcon(notif)}
+            <div class="min-w-0">
+              <div class="fw-semibold text-dark" style="font-size:14px;">${escapeHtml(notif.title || 'Notification')}</div>
+              ${notif.message ? `<div class="text-muted" style="font-size:13px;">${escapeHtml(notif.message)}</div>` : ''}
+              <small class="text-muted" style="font-size:11.5px;"><i class="fa-regular fa-clock me-1"></i>${timeAgo(notif.createdAt)}</small>
+            </div>
+          </div>
+          <div class="d-flex align-items-center gap-2 flex-shrink-0 ms-2">
+            ${!notif.read ? '<span class="badge bg-primary-subtle text-primary rounded-pill" style="font-size:11px;">Unread</span>' : '<span class="text-muted small">Read</span>'}
           </div>
         </div>
-        <div class="d-flex align-items-center gap-2">
-          ${notif.actions ? `
-            <button class="btn btn-sm btn-outline-secondary px-3 py-1 notif-decline-btn">Decline</button>
-            <button class="btn btn-sm btn-primary px-3 py-1 notif-accept-btn">Accept</button>
-          ` : ''}
-          ${!notif.read ? '<span class="badge bg-danger rounded-pill p-2 ms-2"></span>' : ''}
-        </div>
-      </div>
-    `).join('');
-
-    notifContainers.forEach(container => { container.innerHTML = listHtml; });
+      `).join('');
+    }
 
     updateBadge();
   }
 
-  // ---- Red badge on the bell: reuses the existing .notification-dot element
-  //      (no new HTML needed) and shows the unread count inside it. ----
   function updateBadge() {
     if (!notifDot) return;
     const unreadCount = liveNotifications.filter(n => !n.read).length;
 
     if (unreadCount === 0) {
+      notifDot.style.display = 'none';
       notifDot.classList.add('hidden');
       notifDot.classList.remove('has-count');
       notifDot.textContent = '';
     } else {
+      notifDot.style.display = 'flex';
       notifDot.classList.remove('hidden');
       notifDot.classList.add('has-count');
       notifDot.textContent = unreadCount > 9 ? '9+' : String(unreadCount);
@@ -535,37 +759,43 @@ if (themeToggle) {
   }
 
   async function markAsRead(id) {
+    if (!id) return;
     try {
       await updateDoc(doc(db, "notifications", id), { read: true });
     } catch (err) {
-      console.error("Notification ko read mark karne mein error:", err);
+      console.error("Notification read update error:", err);
     }
   }
 
-  async function markAllAsRead() {
+  async function markAllAsRead(e) {
+    if (e) e.preventDefault();
     const unread = liveNotifications.filter(n => !n.read);
     if (!unread.length) return;
     try {
-      const batch = writeBatch(db);
-      unread.forEach(n => batch.update(doc(db, "notifications", n.id), { read: true }));
-      await batch.commit();
+      for (let i = 0; i < unread.length; i += 400) {
+        const batch = writeBatch(db);
+        unread.slice(i, i + 400).forEach(n => batch.update(doc(db, "notifications", n.id), { read: true }));
+        await batch.commit();
+      }
     } catch (err) {
-      console.error("Sab notifications read mark karne mein error:", err);
+      console.error("Mark all read error:", err);
     }
   }
 
-  async function clearAllNotifications() {
+  async function clearAllNotifications(e) {
+    if (e) e.preventDefault();
     if (!liveNotifications.length) return;
     try {
-      const batch = writeBatch(db);
-      liveNotifications.forEach(n => batch.delete(doc(db, "notifications", n.id)));
-      await batch.commit();
+      for (let i = 0; i < liveNotifications.length; i += 400) {
+        const batch = writeBatch(db);
+        liveNotifications.slice(i, i + 400).forEach(n => batch.delete(doc(db, "notifications", n.id)));
+        await batch.commit();
+      }
     } catch (err) {
-      console.error("Notifications clear karne mein error:", err);
+      console.error("Clear notifications error:", err);
     }
   }
 
-  // Clicking a notification row marks it read; Accept/Decline also count as "read".
   notifContainers.forEach(container => {
     container.addEventListener('click', (e) => {
       const row = e.target.closest('[data-id]');
@@ -575,21 +805,27 @@ if (themeToggle) {
   });
 
   if (markAllBtn) markAllBtn.addEventListener('click', markAllAsRead);
+  const headerMarkAll = document.getElementById('notifMarkAll');
+  if (headerMarkAll && headerMarkAll !== markAllBtn) {
+    headerMarkAll.addEventListener('click', markAllAsRead);
+  }
   if (clearAllBtn) clearAllBtn.addEventListener('click', clearAllNotifications);
 
-  // ---- Real-time Firestore listener: fires instantly on add/update/delete ----
   try {
-    const notifQuery = query(collection(db, "notifications"), orderBy("createdAt", "desc"), limit(30));
-    onSnapshot(notifQuery, (snapshot) => {
-      liveNotifications = snapshot.docs.map(docSnap => ({ id: docSnap.id, ...docSnap.data() }));
+    onSnapshot(collection(db, "notifications"), (snapshot) => {
+      liveNotifications = snapshot.docs
+        .map(docSnap => ({ id: docSnap.id, ...docSnap.data() }))
+        .filter(n => !n.targetRole || n.targetRole === "ADMIN")
+        .sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt))
+        .slice(0, 50);
       renderNotifications();
     }, (err) => {
-      console.error("Notifications listen karne mein error:", err);
-      const errHtml = `<p class="text-center text-muted py-4 mb-0">Notifications load nahi ho sakin.</p>`;
+      console.error("Notifications listener error:", err);
+      const errHtml = `<p class="text-center text-muted py-4 mb-0 small">Unable to load notifications.</p>`;
       notifContainers.forEach(container => { container.innerHTML = errHtml; });
     });
   } catch (err) {
-    console.error("Notifications query set karne mein error:", err);
+    console.error("Notifications setup error:", err);
   }
 })();
 
@@ -661,7 +897,7 @@ function initInvoicesRealtime() {
   // is liye chart hamesha khaali rehta tha.
   // Ab agar table YA chart, dono mein se koi bhi is page par maujood ho,
   // to listener lag jayega.
-  if (!tbody && !chartEl) return; // Is page par na table hai na chart — kuch karne ki zaroorat nahi
+  if (!tbody && !chartEl && !document.getElementById('kpiRevenueAmount')) return; // Is page par na table hai na revenue KPI/chart
 
   // Real-time listener for invoices collection
   onSnapshot(collection(db, "invoices"), (snapshot) => {
@@ -822,23 +1058,72 @@ function renderInvoices(data) {
 }
 
 function renderSummaryCounters(data) {
-  const totalElem = document.getElementById('statTotalEarnings');
-  if (!totalElem) return;
-
   const total = data.reduce((sum, i) => sum + (Number(i.amount) || 0), 0);
-  const paid = data.filter(i => i.status === 'Paid');
+  const paid = data.filter(i => (i.status || '').toLowerCase().trim() === 'paid');
   const paidTotal = paid.reduce((sum, i) => sum + (Number(i.amount) || 0), 0);
-  const unpaid = data.filter(i => i.status === 'Unpaid' || i.status === 'Partial');
+  const unpaid = data.filter(i => {
+    const st = (i.status || '').toLowerCase().trim();
+    return st === 'unpaid' || st === 'partial' || st === 'pending' || (st && st !== 'paid' && st !== 'cancelled');
+  });
   const unpaidTotal = unpaid.reduce((sum, i) => sum + (Number(i.amount) || 0), 0);
 
-  document.getElementById('statTotalEarnings').textContent = `$${total.toLocaleString()}`;
-  document.getElementById('statTotalEarningsSub').textContent = `PKR ${(total * PKR_RATE).toLocaleString()}`;
-  document.getElementById('statPaidAmount').textContent = `$${paidTotal.toLocaleString()}`;
-  document.getElementById('statPaidCount').textContent = `${paid.length} invoices settled`;
-  document.getElementById('statOutstandingAmount').textContent = `$${unpaidTotal.toLocaleString()}`;
-  document.getElementById('statOutstandingCount').textContent = `${unpaid.length} invoices pending`;
+  const totalElem = document.getElementById('statTotalEarnings');
+  if (totalElem) {
+    totalElem.textContent = `$${total.toLocaleString()}`;
+    const subElem = document.getElementById('statTotalEarningsSub');
+    if (subElem) subElem.textContent = `PKR ${(total * PKR_RATE).toLocaleString()}`;
+    const paidAmtEl = document.getElementById('statPaidAmount');
+    if (paidAmtEl) paidAmtEl.textContent = `$${paidTotal.toLocaleString()}`;
+    const paidCntEl = document.getElementById('statPaidCount');
+    if (paidCntEl) paidCntEl.textContent = `${paid.length} invoices settled`;
+    const outAmtEl = document.getElementById('statOutstandingAmount');
+    if (outAmtEl) outAmtEl.textContent = `$${unpaidTotal.toLocaleString()}`;
+    const outCntEl = document.getElementById('statOutstandingCount');
+    if (outCntEl) outCntEl.textContent = `${unpaid.length} invoices pending`;
+  }
 
-  renderMiniChart('revenueMiniChart', trendTowards(total), '#16a34a');
+  const kpiRevAmt = document.getElementById('kpiRevenueAmount');
+  if (kpiRevAmt) {
+    kpiRevAmt.textContent = `$${total.toLocaleString()}`;
+    const kpiRevBadge = document.getElementById('kpiRevenueBadge');
+    const kpiRevSub = document.getElementById('kpiRevenueSubtext');
+    if (kpiRevBadge) {
+      if (total > 0) {
+        const paidPct = Math.round((paidTotal / total) * 100);
+        kpiRevBadge.textContent = `${paidPct}% Paid`;
+      } else {
+        kpiRevBadge.textContent = `${data.length} Invoices`;
+      }
+    }
+    if (kpiRevSub) {
+      kpiRevSub.textContent = `Paid $${paidTotal.toLocaleString()} · Unpaid $${unpaidTotal.toLocaleString()}`;
+    }
+  }
+
+  // Build mini sparkline from last 6 months' invoice totals when available
+  const now = new Date();
+  const monthKeys = [];
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    monthKeys.push(`${d.getFullYear()}-${d.getMonth()}`);
+  }
+  const monthlyTotals = new Array(6).fill(0);
+  data.forEach((inv) => {
+    const rawDate = inv.createdAt || inv.created;
+    if (!rawDate) return;
+    const parsed = new Date(rawDate);
+    if (isNaN(parsed.getTime())) return;
+    const idx = monthKeys.indexOf(`${parsed.getFullYear()}-${parsed.getMonth()}`);
+    if (idx !== -1) monthlyTotals[idx] += Number(inv.amount) || 0;
+  });
+  const nonZeroMonths = monthlyTotals.filter((v) => v > 0).length;
+  const miniSeries = total === 0
+    ? [0, 0, 0, 0, 0, 0]
+    : nonZeroMonths >= 2
+      ? monthlyTotals
+      : trendTowards(total);
+
+  renderMiniChart('revenueMiniChart', miniSeries, '#16a34a');
 }
 
 // DomContentLoaded mein load function call update kar dein

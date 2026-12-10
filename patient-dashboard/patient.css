@@ -1,0 +1,179 @@
+/* Patient Portal Extensions on top of ../css/global.css & ../admin-dashbaord/admin.css */
+
+/* Timeline Widget */
+.activity-timeline {
+  position: relative;
+  padding-left: 24px;
+}
+.activity-timeline::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  background: #e2e8f0;
+}
+body.dark-theme .activity-timeline::before {
+  background: #1e293b;
+}
+.timeline-entry {
+  position: relative;
+  padding-bottom: 18px;
+}
+.timeline-entry:last-child {
+  padding-bottom: 0;
+}
+.timeline-dot {
+  position: absolute;
+  left: -22px;
+  top: 4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 2px #0284c7;
+  background: #0284c7;
+}
+
+/* AI Chat UI */
+.ai-chat-window {
+  height: 430px;
+  overflow-y: auto;
+  padding: 20px;
+  background: #f8fafc;
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+}
+body.dark-theme .ai-chat-window {
+  background: #0b1329;
+  border-color: #1e293b;
+}
+.chat-bubble {
+  max-width: 78%;
+  padding: 12px 16px;
+  border-radius: 16px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+.chat-bubble.bot {
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid #e2e8f0;
+  border-bottom-left-radius: 4px;
+}
+.chat-bubble.user {
+  background: linear-gradient(135deg, #135dd8, #0284c7);
+  color: #ffffff;
+  margin-left: auto;
+  border-bottom-right-radius: 4px;
+}
+body.dark-theme .chat-bubble.bot {
+  background: var(--navy-dark, #0c1a30);
+  color: #fff;
+  border-color: #1e293b;
+}
+
+.prompt-chip {
+  font-size: 12px;
+  padding: 6px 14px;
+  border-radius: 50px;
+  border: 1px solid #bae6fd;
+  background: #f0f9ff;
+  color: #0369a1;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.prompt-chip:hover {
+  background: #0284c7;
+  color: #fff;
+  border-color: #0284c7;
+}
+body.dark-theme .prompt-chip {
+  background: rgba(2, 132, 199, 0.18);
+  border-color: rgba(56, 189, 248, 0.35);
+  color: #38bdf8;
+}
+
+/* AI Alert Cards */
+.ai-alert-card {
+  border-radius: 18px;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.ai-alert-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+}
+body.dark-theme .ai-alert-card {
+  background: var(--navy-dark, #0c1a30);
+  border-color: #1e293b;
+}
+
+/* Doctor Directory Card */
+.pat-doctor-card {
+  border-radius: 18px;
+  border: 1px solid #eef2f6;
+  background: #fff;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.pat-doctor-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+}
+body.dark-theme .pat-doctor-card {
+  background: var(--navy-dark, #0c1a30);
+  border-color: #1e293b;
+}
+
+/* Prescription Details Sheet */
+.rx-sheet {
+  background: #fff;
+  border-radius: 18px;
+  border: 1px solid #e2e8f0;
+  overflow: hidden;
+}
+.rx-sheet-banner {
+  background: linear-gradient(135deg, #0c1a30 0%, #135dd8 100%);
+  color: #fff;
+  padding: 28px 32px;
+}
+body.dark-theme .rx-sheet {
+  background: var(--navy-dark, #0c1a30);
+  border-color: #1e293b;
+}
+
+/* Toast Notification */
+.mv-toast-wrap {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 1090;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mv-toast {
+  min-width: 280px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #0f172a;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.mv-toast.success { border-left: 4px solid #22c55e; }
+.mv-toast.error { border-left: 4px solid #ef4444; }
+.mv-toast.info { border-left: 4px solid #38bdf8; }
+
+@media print {
+  .sidebar, .main-header, .no-print, .admin-footer { display: none !important; }
+  .main-content { width: 100% !important; margin: 0 !important; }
+  .dashboard-container { display: block !important; height: auto !important; overflow: visible !important; }
+}

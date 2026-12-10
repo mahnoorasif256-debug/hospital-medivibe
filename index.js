@@ -3,21 +3,25 @@
 const cursorDot = document.querySelector(".glow-cursor-dot");
 const cursorTrail = document.querySelector(".glow-cursor-trail");
 
-window.addEventListener("mousemove", (e) => {
-  const posX = e.clientX;
-  const posY = e.clientY;
+if (cursorDot && cursorTrail) {
+  window.addEventListener("mousemove", (e) => {
+    const posX = e.clientX;
+    const posY = e.clientY;
 
-  cursorDot.style.left = `${posX}px`;
-  cursorDot.style.top = `${posY}px`;
+    cursorDot.style.left = `${posX}px`;
+    cursorDot.style.top = `${posY}px`;
 
-  cursorTrail.animate(
-    {
-      left: `${posX}px`,
-      top: `${posY}px`,
-    },
-    { duration: 280, fill: "forwards" }
-  );
-});
+    if (typeof cursorTrail.animate === "function") {
+      cursorTrail.animate(
+        {
+          left: `${posX}px`,
+          top: `${posY}px`,
+        },
+        { duration: 280, fill: "forwards" }
+      );
+    }
+  });
+}
 
 const interactiveElements = document.querySelectorAll("a, button, input, select, .btn, .card");
 
@@ -65,46 +69,50 @@ interactiveElements.forEach((el) => {
 
   const backToTopBtn = document.getElementById('backToTopBtn');
 
-  // scroll trigger — show/hide button
-  window.addEventListener('scroll', () => {
-    if (window.scrollY > 300) {
-      backToTopBtn.classList.add('show');
-    } else {
-      backToTopBtn.classList.remove('show');
-    }
-  });
+  if (backToTopBtn) {
+    // scroll trigger — show/hide button
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 300) {
+        backToTopBtn.classList.add('show');
+      } else {
+        backToTopBtn.classList.remove('show');
+      }
+    });
 
-  // click — smooth scroll to top
-  backToTopBtn.addEventListener('click', () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
+    // click — smooth scroll to top
+    backToTopBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
 
 
 
 // ///// text animation
 
-const myText = new SplitType('.app', { types: 'chars' });
+if (typeof SplitType !== "undefined" && typeof gsap !== "undefined" && document.querySelector(".app")) {
+  new SplitType('.app', { types: 'chars' });
 
-gsap.fromTo('.app .char', 
-    { 
-        y: 25, 
-        opacity: 0, 
-        color: '#1a202c',
-        textShadow: '0px 0px 0px rgba(0, 0, 0, 0)'
-    },
-    {
-        y: 0,
-        opacity: 1,
-        duration: 0.5,
-        stagger: 0.05,
-        repeat: -1,   
-        delay: 1,       
-        keyframes: [
-            { color: '#135dd8', textShadow: '0px 4px 12px rgba(49, 130, 206, 0.6)', duration: 0.2 }, 
-            { color: '#1a202c', textShadow: '0px 0px 0px rgba(0, 0, 0, 0)', duration: 0.3 }  
-        ]
-    }
-);
+  gsap.fromTo('.app .char', 
+      { 
+          y: 25, 
+          opacity: 0, 
+          color: '#1a202c',
+          textShadow: '0px 0px 0px rgba(0, 0, 0, 0)'
+      },
+      {
+          y: 0,
+          opacity: 1,
+          duration: 0.5,
+          stagger: 0.05,
+          repeat: -1,   
+          delay: 1,       
+          keyframes: [
+              { color: '#135dd8', textShadow: '0px 4px 12px rgba(49, 130, 206, 0.6)', duration: 0.2 }, 
+              { color: '#1a202c', textShadow: '0px 0px 0px rgba(0, 0, 0, 0)', duration: 0.3 }  
+          ]
+      }
+  );
+}
 
 
 

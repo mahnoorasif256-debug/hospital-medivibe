@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Doctor neurologist</title>
+    <title>Doctor Profile — MediVibe</title>
   <!-- Google Fonts: Roboto -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,7 +22,7 @@
                     <!-- custom cdn  -->
     <link rel="stylesheet" href="../css/style.css">
 </head>
-<body>
+<body class="doctor-detail-page">
 
  <!-- topline  start -->
 
@@ -30,7 +30,7 @@
   <div class="container-lg ">
     <a class="navbar-brand p-0" href="#" ><p class="text-white  para mt-1" style="font-size: 14px;"><i class="fa-regular fa-envelope "></i>  info@medivibe.com</p></a>
 
-    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+    <div class="collapse navbar-collapse" id="topBarContent">
       <ul class="navbar-nav me-auto mb-2 mb-lg-0 ">
         <li class="nav-item">
           <a class="nav-link active fs-6 text" aria-current="page" href="#"><p class="text-white mt-3" style="font-size: 14px;"><i class="fa-solid fa-mobile-screen"></i>  +(333) 052 39876</p></a>
@@ -169,229 +169,208 @@
 <section class="page-banner position-relative overflow-hidden">
   <img src="../images/banner.png" alt="Page Banner" class="banner-img position-absolute top-0 start-0 w-100 h-100 object-fit-cover">
   <div class="banner-overlay"></div>
-  <div class="banner-content position-relative text-center py-5">
+  <div class="banner-content position-relative text-center">
     <h1 class="text-white fw-bold">Doctor Profile Details</h1>
-    <p class="breadcrumb justify-content-center text-center text-white">
-      <a href="#" class="text-white text-decoration-none">Home</a> 
-      <span class="mx-2">/</span> 
-      <a href="#" class="text-white text-decoration-none">Our Doctors</a> 
-      <span class="mx-2">/</span> 
-      <span class="text-light">Dr. Norma Pedric</span>
+    <p class="breadcrumb justify-content-center text-center text-white mb-0">
+      <a href="../index.html" class="text-white text-decoration-none">Home</a>
+      <span class="mx-2">/</span>
+      <a href="./doctors.html" class="text-white text-decoration-none">Our Doctors</a>
+      <span class="mx-2">/</span>
+      <span class="text-light" id="docDetailBreadcrumbName">Loading...</span>
     </p>
   </div>
 </section>
 
-<!-- ================= DOCTOR DETAILS SECTION (HYBRID STYLE) ================= -->
+<!-- ================= DOCTOR DETAILS SECTION ================= -->
 
-<section class="doctor-details-section py-5">
+<section class="doctor-details-section py-4" id="publicDoctorDetailPage">
   <div class="container">
-    
+
     <!-- TOP ROW: Profile Overview & Weekly Schedule -->
-    <div class="row g-4 mb-4">
-      
-      <!-- Doctor Profile Card (Hero Style) -->
-      <div class="col-lg-8" data-aos="fade-up" data-aos-delay="100">
-        <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
-          <div class="row align-items-center g-4">
-            
-            <!-- Doctor Image Holder (Prominent & Larger) -->
-            <div class="col-md-5 text-center">
-              <div class="overflow-hidden rounded-4 shadow-sm" style="height: 280px; width: 100%;">
-                <img src="../images/team1.png" alt="Dr. Norma Pedric" class="w-100 h-100 object-fit-cover">
+    <div class="row g-4 mb-4 align-items-stretch">
+
+      <!-- Doctor Profile Card -->
+      <div class="col-lg-8">
+        <div class="card doc-detail-card rounded-4 p-4 h-100 bg-white">
+          <div class="row align-items-center g-4 h-100">
+
+            <!-- Doctor Photo -->
+            <div class="col-md-5">
+              <div class="doc-detail-photo-frame shadow-sm">
+                <img id="docDetailImage" src="https://ui-avatars.com/api/?name=Doctor&background=e0e7ff&color=4338ca&size=256" alt="Specialist Doctor">
               </div>
             </div>
 
-            <!-- Profile Info & Bento Stats -->
+            <!-- Profile Info & Stats -->
             <div class="col-md-7">
-              <span class="badge  text-white fw-bold text-uppercase m-badge-pill px-3 py-2 rounded-pill mb-2"><i class="fa-solid fa-stethoscope"></i>
-                Neurologist
+              <span id="docDetailSpecialtyBadge" class="doc-detail-dept-badge">
+                <i class="fa-solid fa-stethoscope"></i> Specialist
               </span>
-              <h2 class="fw-bold text-dark mb-1">Dr. Norma Pedric</h2>
-              <p class="text-muted small mb-3"><i class="fa-solid fa-award me-1"></i> 12+ Years of Clinical Experience</p>
-              
-              <!-- Quick Bento Stats -->
-              <div class="row g-2 text-center mt-2">
-                <div class="col-4">
-                  <div class="p-2 border rounded-3 bg-light">
-                    <h5 class="fw-bold mb-0 text-dark">5000+</h5>
-                    <small class="text-muted fs-7">Patients Treated</small>
-                  </div>
-                </div>
-                <div class="col-4">
-                  <div class="p-2 border rounded-3 bg-light">
-                    <h5 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-star text-warning me-1"></i>4.9</h5>
-                    <small class="text-muted fs-7">Rating</small>
-                  </div>
-                </div>
-                <div class="col-4">
-                  <div class="p-2 border rounded-3 bg-light">
-                    <h5 class="fw-bold mb-0 text-dark">Brain Care</h5>
-                    <small class="text-muted fs-7">Expertise</small>
-                  </div>
-                </div>
-              </div><!-- /.row -->
+              <h2 id="docDetailName" class="fw-bold text-dark mb-1">Loading specialist...</h2>
+              <p id="docDetailExpLine" class="text-muted small mb-3"><i class="fa-solid fa-award me-1 text-primary"></i> Verified MediVibe Specialist</p>
 
+              <!-- Quick Bento Stats -->
+              <div class="row g-2 mt-1">
+                <div class="col-12 col-sm-4">
+                  <div class="doc-stat-box">
+                    <h5 id="docDetailStat1Val" class="doc-stat-val">—</h5>
+                    <small id="docDetailStat1Label" class="doc-stat-label">Consultation Fee</small>
+                  </div>
+                </div>
+                <div class="col-6 col-sm-4">
+                  <div class="doc-stat-box">
+                    <h5 id="docDetailStat2Val" class="doc-stat-val"><i class="fa-solid fa-star text-warning me-1"></i>4.9</h5>
+                    <small class="doc-stat-label">Rating</small>
+                  </div>
+                </div>
+                <div class="col-6 col-sm-4">
+                  <div class="doc-stat-box">
+                    <h5 id="docDetailStat3Val" class="doc-stat-val">—</h5>
+                    <small id="docDetailStat3Label" class="doc-stat-label">Department</small>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Quick Clinical Meta Strip -->
+              <div id="docDetailMetaStrip" class="doc-detail-meta-strip">
+                <span><i class="fa-solid fa-hospital text-primary"></i> MediVibe Hospital</span>
+              </div>
             </div>
+
           </div>
         </div>
       </div>
 
       <!-- Weekly Schedule Card -->
-        <div class="col-lg-4" data-aos="fade-up" data-aos-delay="200">
-  <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white d-flex flex-column justify-content-between">
-    <div>
-      <h5 class="fw-bold text-dark mb-3 border-bottom pb-2">
-        <i class="fa-regular fa-calendar-check text-primary me-2"></i>Weekly Availability
-      </h5>
-      <ul class="list-group list-group-flush small">
-  <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-2 border-0">
-    <span class="fw-semibold text-secondary">Mon - Thu</span>
-    <span class="timing-badge">09:00 AM - 03:00 PM</span>
-  </li>
-  <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-2 border-0">
-    <span class="fw-semibold text-secondary">Friday</span>
-    <span class="timing-badge">10:00 AM - 02:00 PM</span>
-  </li>
-  <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-2 border-0">
-    <span class="fw-semibold text-secondary">Sat - Sun</span>
-    <span class="timing-badge timing-badge-danger">OFF / EMERGENCY</span>
-  </li>
-</ul>
-    </div>
+      <div class="col-lg-4">
+        <div class="card doc-detail-card rounded-4 p-4 h-100 bg-white d-flex flex-column justify-content-between">
+          <div>
+            <h5 class="fw-bold text-dark mb-3 border-bottom pb-2">
+              <i class="fa-regular fa-calendar-check text-primary me-2"></i>Weekly Availability
+            </h5>
+            <ul id="docDetailScheduleList" class="doc-detail-schedule-list list-unstyled mb-0">
+              <li class="py-2 text-muted small">Loading schedule...</li>
+            </ul>
+          </div>
 
-    <!-- Naya View All Doctors Button -->
-<div class="pt-3 mt-3 border-top text-center">
-  <a href="./doctors.html" class="btn btn-brand-gradient w-100 rounded-pill fw-semibold py-2 shadow-sm sub-btn-anim">
-    <i class="fa-solid fa-user-doctor me-2"></i>View All Doctors
-  </a>
-</div>
-  </div>
-</div>
+          <div class="pt-3 mt-3 border-top text-center">
+            <a href="./doctors.html" class="btn btn-brand-gradient w-100 rounded-pill fw-semibold py-2 shadow-sm sub-btn-anim">
+              <i class="fa-solid fa-user-doctor me-2"></i>View All Doctors
+            </a>
+          </div>
+        </div>
+      </div>
 
     </div><!-- /.row top -->
 
+    <!-- BOTTOM ROW: Biography/Details & Appointment Booking Form -->
+    <div class="row g-4 align-items-start">
 
-    <!-- BOTTOM ROW: About Info & Appointment Booking Form -->
-    <div class="row g-4">
-      
       <!-- Doctor Biography & Details -->
-      <div class="col-lg-7" data-aos="fade-up" data-aos-delay="300">
-        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100 d-flex flex-column justify-content-between">
-          <div>
-            <h4 class="fw-bold text-dark mb-3 border-bottom pb-2">Biography & Specializations</h4>
-            <p class="text-muted leading-relaxed mb-4">
-              Dr. Norma Pedric is a highly respected Senior Neurologist with over 12 years of specialized practice in neuro-diagnosis, brain disorder management, and patient-centered rehabilitation. She specializes in providing compassionate, advanced care tailored specifically to individual patient treatment plans.
-            </p>
+      <div class="col-lg-7">
+        <div class="card doc-detail-card rounded-4 p-4 bg-white">
+          <h4 class="fw-bold text-dark mb-3 border-bottom pb-2">Biography &amp; Specializations</h4>
+          <p id="docDetailBio" class="doc-detail-bio-text mb-4">
+            Loading doctor profile details...
+          </p>
 
-            <h5 class="fw-bold text-dark mb-3">Key Qualifications & Areas of Practice</h5>
-            <div class="row g-2">
-              <div class="col-md-6">
-                <ul class="list-unstyled text-muted small m-0">
-                  <li class="mb-2"><i class="fa-solid fa-circle-check text-success me-2"></i> Comprehensive Neurological Assessment</li>
-                  <li class="mb-2"><i class="fa-solid fa-circle-check text-success me-2"></i> Headache & Migraine Care</li>
-                  <li class="mb-2"><i class="fa-solid fa-circle-check text-success me-2"></i> Stroke Prevention & Recovery</li>
-                </ul>
-              </div>
-              <div class="col-md-6">
-                <ul class="list-unstyled text-muted small m-0">
-                  <li class="mb-2"><i class="fa-solid fa-circle-check text-success me-2"></i> Memory & Cognitive Disorders</li>
-                  <li class="mb-2"><i class="fa-solid fa-circle-check text-success me-2"></i> Advanced Brain Mapping</li>
-                  <li class="mb-2"><i class="fa-solid fa-circle-check text-success me-2"></i> Neuro-Rehabilitation Therapy</li>
-                </ul>
-              </div>
-            </div>
+          <h5 class="fw-bold text-dark mb-3">Key Qualifications &amp; Areas of Practice</h5>
+          <div id="docDetailQualRow" class="row g-3 mb-4">
+            <div class="col-12 text-muted small">Loading qualifications...</div>
           </div>
 
-          <!-- Bottom Combined Emergency Box & Follow Links -->
-          <div class="mt-4 pt-3 border-top">
-            
-           
-
-            <!-- Follow Doctor Social Icons with Smooth Hover Effects -->
-            <div class="d-flex align-items-center justify-content-between px-1">
+          <div class="pt-3 border-top">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
               <span class="fw-bold text-dark small">Follow Doctor:</span>
               <div class="d-flex gap-2">
-                <a href="#" class="btn social-icon-btn rounded-circle d-inline-flex align-items-center justify-content-center border p-0">
+                <a href="#" class="btn social-icon-btn rounded-circle d-inline-flex align-items-center justify-content-center border p-0" aria-label="Facebook">
                   <i class="fa-brands fa-facebook-f fs-6"></i>
                 </a>
-                <a href="#" class="btn social-icon-btn rounded-circle d-inline-flex align-items-center justify-content-center border p-0">
+                <a href="#" class="btn social-icon-btn rounded-circle d-inline-flex align-items-center justify-content-center border p-0" aria-label="Pinterest">
                   <i class="fa-brands fa-pinterest-p fs-6"></i>
                 </a>
-                <a href="#" class="btn social-icon-btn rounded-circle d-inline-flex align-items-center justify-content-center border p-0">
+                <a href="#" class="btn social-icon-btn rounded-circle d-inline-flex align-items-center justify-content-center border p-0" aria-label="Twitter">
                   <i class="fa-brands fa-twitter fs-6"></i>
                 </a>
-                <a href="#" class="btn social-icon-btn rounded-circle d-inline-flex align-items-center justify-content-center border p-0">
+                <a href="#" class="btn social-icon-btn rounded-circle d-inline-flex align-items-center justify-content-center border p-0" aria-label="Instagram">
                   <i class="fa-brands fa-instagram fs-6"></i>
                 </a>
               </div>
             </div>
 
-                   <!-- Emergency Consultation Sub-Box -->
-            <div class="p-3 bg-primary-subtle rounded-3 d-flex mt-4 align-items-center justify-content-between ">
+            <!-- Emergency Consultation Sub-Box -->
+            <div class="doc-detail-emergency-box">
               <div class="d-flex align-items-center gap-3">
-                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 42px; height: 42px;">
+                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center shadow-sm flex-shrink-0" style="width: 42px; height: 42px;">
                   <i class="fa-solid fa-phone-volume fs-6"></i>
                 </div>
                 <div>
                   <h6 class="fw-bold text-dark mb-0">Need Emergency Consultation?</h6>
-                  <small class="text-muted fs-7">Direct helpline for urgent cases</small>
+                  <small class="text-muted">Direct helpline for urgent cases</small>
                 </div>
               </div>
-              <a href="tel:+923000000000" class="btn btn-brand-gradient btn-sm fw-bold px-3 py-2 rounded-2 shadow-sm">
-                Call Now
+              <a id="docDetailCallLink" href="tel:+921122" class="btn btn-brand-gradient btn-sm fw-bold px-3 py-2 rounded-2 shadow-sm">
+                <i class="fa-solid fa-phone me-1"></i> Call Now
               </a>
             </div>
-          </div><!-- /.mt-4 -->
-
+          </div>
         </div>
       </div>
 
-
       <!-- Quick Appointment Form Sidebar -->
-      <div class="col-lg-5" data-aos="fade-up" data-aos-delay="400">
-        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+      <div class="col-lg-5">
+        <div class="card doc-detail-card rounded-4 p-4 bg-white">
           <h4 class="fw-bold text-dark mb-1">Book an Appointment</h4>
-          <p class="text-muted small mb-4">Direct consultation with Dr. Norma Pedric</p>
+          <p id="docDetailBookSub" class="text-muted small mb-3 pb-2 border-bottom">Direct consultation with selected specialist</p>
 
-          <form action="#" method="POST">
+          <form id="docDetailBookForm">
             <div class="mb-3">
-              <label class="form-label fw-semibold small text-secondary">Patient Full Name</label>
-              <input type="text" class="form-control rounded-3 py-2" placeholder="Enter your full name" required>
-            </div>
-
-            <div class="mb-3">
-              <label class="form-label fw-semibold small text-secondary">Phone Number</label>
-              <input type="tel" class="form-control rounded-3 py-2" placeholder="+92 300 0000000" required>
+              <label for="docDetailPatientName" class="form-label fw-semibold small text-secondary">Patient Full Name</label>
+              <input id="docDetailPatientName" type="text" class="form-control rounded-3 py-2" placeholder="Enter your full name" required>
             </div>
 
             <div class="row g-2 mb-3">
-              <div class="col-6">
-                <label class="form-label fw-semibold small text-secondary">Preferred Date</label>
-                <input type="date" class="form-control rounded-3 py-2" required>
+              <div class="col-sm-6">
+                <label for="docDetailPatientEmail" class="form-label fw-semibold small text-secondary">Email Address</label>
+                <input id="docDetailPatientEmail" type="email" class="form-control rounded-3 py-2" placeholder="name@example.com" required>
               </div>
-              <div class="col-6">
-                <label class="form-label fw-semibold small text-secondary">Select Time Slot</label>
-                <select class="form-select rounded-3 py-2">
-                  <option selected disabled>Choose time</option>
-                  <option>09:00 AM - 10:00 AM</option>
-                  <option>11:00 AM - 12:00 PM</option>
-                  <option>02:00 PM - 03:00 PM</option>
-                </select>
+              <div class="col-sm-6">
+                <label for="docDetailPatientPhone" class="form-label fw-semibold small text-secondary">Phone Number</label>
+                <input id="docDetailPatientPhone" type="tel" class="form-control rounded-3 py-2" placeholder="+92 300 0000000" required>
               </div>
             </div>
 
+            <div class="row g-2 mb-3">
+              <div class="col-sm-6">
+                <label for="docDetailDate" class="form-label fw-semibold small text-secondary">Preferred Date</label>
+                <input id="docDetailDate" type="date" class="form-control rounded-3 py-2" required>
+              </div>
+              <div class="col-sm-6">
+                <label for="docDetailTimeSlot" class="form-label fw-semibold small text-secondary">Select Time Slot</label>
+                <select id="docDetailTimeSlot" class="form-select rounded-3 py-2" required>
+                  <option value="" selected disabled>Choose time</option>
+                </select>
+              </div>
+            </div>
+            <div id="docDetailScheduleHint" class="small text-muted mb-3 d-none"></div>
+
             <div class="mb-3">
-              <label class="form-label fw-semibold small text-secondary">Consultation Type</label>
-              <select class="form-select rounded-3 py-2">
+              <label for="docDetailConsultType" class="form-label fw-semibold small text-secondary">Consultation Type</label>
+              <select id="docDetailConsultType" class="form-select rounded-3 py-2">
                 <option value="in-person">In-Person Clinical Visit</option>
                 <option value="online">Online Video Consultation</option>
               </select>
             </div>
-              <button type="submit" class="btn btn-brand-gradient w-100 py-2.5 rounded-3 fw-bold mt-2 shadow-sm btn-animated">
-  <span></span>
-  <p data-title="Confirm Appointment" data-text="Confirm Appointment">
-  </p>
-</button>
+
+            <div class="mb-3">
+              <label for="docDetailReason" class="form-label fw-semibold small text-secondary">Reason / Clinical Notes</label>
+              <textarea id="docDetailReason" class="form-control rounded-3" rows="2" placeholder="Briefly describe symptoms or reason for visit (optional)"></textarea>
+            </div>
+
+            <button type="submit" id="docDetailSubmitBtn" class="btn btn-brand-gradient w-100 doc-detail-submit-btn mt-1 shadow-sm">
+              <i class="fa-regular fa-calendar-check"></i>
+              <span>Confirm Appointment</span>
+            </button>
           </form>
 
         </div>
@@ -549,8 +528,9 @@
     <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.min.js" integrity="sha384-G/EV+4j2dNv+tEPo3++6LCgdCROaejBqfUeNjuKAiuXbjrxilcCdDz6ZAVfHWe1Y" crossorigin="anonymous"></script>
     
-<script src="./js/global.js"></script>
+<script src="../js/global.js"></script>
 
     <script src="../index.js"></script>
+  <script type="module" src="../js/public-auth.js"></script>
 </body>
 </html>

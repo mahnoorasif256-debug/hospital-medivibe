@@ -3,9 +3,13 @@ import { doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.7.1/f
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 
 // ================= AUTHENTICATION CHECK =================
-onAuthStateChanged(auth, async (user) => {
+async function verifyAdminSettingsAuth() {
+    if (typeof auth.authStateReady === "function") {
+        await auth.authStateReady();
+    }
+    const user = auth.currentUser;
     if (!user) {
-        window.location.replace("../errorpage/errpage.html");
+        window.location.replace("../authi.html?role=ADMIN");
         return;
     }
 
@@ -13,17 +17,40 @@ onAuthStateChanged(auth, async (user) => {
         const userDocRef = doc(db, "users", user.uid);
         const userDocSnap = await getDoc(userDocRef);
 
-        if (!userDocSnap.exists() || userDocSnap.data().role !== "ADMIN") {
+        if (!userDocSnap.exists()) {
             await signOut(auth);
-            window.location.replace("../errorpage/errpage.html");
-        } else {
-            document.body.style.display = "block";
-            console.log("Admin verified for Settings.");
+            window.location.replace("../authi.html?role=ADMIN");
+            return;
         }
+
+        const role = (userDocSnap.data().role || "").toUpperCase().trim();
+        if (role !== "ADMIN") {
+            if (role === "DOCTOR") window.location.replace("../doctor-dashboard/doctor-dashboard.html");
+            else if (role === "PATIENT") window.location.replace("../patient-dashboard/patient-dashboard.html");
+            else {
+                await signOut(auth);
+                window.location.replace("../authi.html");
+            }
+            return;
+        }
+
+        document.body.style.display = "block";
     } catch (err) {
         console.error("Security check error:", err);
-        window.location.replace("../errorpage/errpage.html");
+        window.location.replace("../authi.html?role=ADMIN");
     }
+}
+
+onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+        window.location.replace("../authi.html?role=ADMIN");
+        return;
+    }
+    await verifyAdminSettingsAuth();
+});
+
+window.addEventListener("pageshow", () => {
+    verifyAdminSettingsAuth();
 });
 
 // ================= LOAD SETTINGS FROM FIRESTORE =================

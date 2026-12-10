@@ -156,19 +156,7 @@
           </ul>
         </li>
 
-        <!-- 5. Departments -->
-        <li class="nav-item dropdown">
-          <a href="javascript:void(0)" class="nav-link dropdown-toggle" id="departmentsToggle">
-            <i class="fa-solid fa-hospital-user"></i>
-            <span>Departments</span>
-          </a>
-          <ul class="sub-menu">
-            <li><a href="../departments/department.html">Hospital Departments</a></li>
-            <li><a href="#" data-bs-toggle="modal" data-bs-target="#addDepartmentModal">+ Add New Department</a></li>
-          </ul>
-        </li>
-
-        <!-- 6. Invoices -->
+        <!-- 5. Invoices -->
         <li class="nav-item">
           <a href="../invoices.html" class="nav-link">
             <i class="fa-solid fa-file-invoice-dollar"></i>
@@ -358,7 +346,7 @@
     <h4 class="fw-bold text-dark mb-1">Doctors Directory</h4>
     <nav aria-label="breadcrumb">
       <ol class="breadcrumb mb-0" style="font-size: 13px;">
-        <li class="breadcrumb-item"><a href="admin-dashboard.html" class="text-decoration-none text-muted">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="../admin.html" class="text-decoration-none text-muted">Dashboard</a></li>
         <li class="breadcrumb-item active text-primary fw-semibold" aria-current="page">Doctors Directory</li>
       </ol>
     </nav>
@@ -383,6 +371,7 @@
         <option value="Orthopedics">Orthopedics</option>
         <option value="Dermatology">Dermatology</option>
         <option value="Dentistry">Dentistry</option>
+        <option value="General Medicine">General Medicine</option>
       </select>
     </div>
     <div class="col-md-3 text-md-end">
@@ -402,140 +391,7 @@
     </footer>
 <!-- /container-fluid wrapper -->
 
-<!-- JavaScript for Dynamic Rendering & Search (Firestore-wired) -->
-<script type="module">
-  import {
-    db, collection, getDocs, doc, updateDoc, query, where
-  } from "../firebase.config.js";
-
-  let doctorsData = [];
-
-  const deptColors = {
-    Cardiology:  { bg: "#e0f2fe", color: "#0284c7" },
-    Neurology:   { bg: "#fee2e2", color: "#ef4444" },
-    Pediatrics:  { bg: "#dcfce7", color: "#16a34a" },
-    Orthopedics: { bg: "#fef3c7", color: "#b45309" },
-    Dermatology: { bg: "#fce7f3", color: "#db2777" },
-    Dentistry:   { bg: "#e0e7ff", color: "#4338ca" },
-    General:     { bg: "#eef2ff", color: "#4338ca" },
-  };
-
-  // ---- Load real doctors from Firestore (users where role == DOCTOR) ----
-  async function loadDoctors() {
-    const q = query(collection(db, "users"), where("role", "==", "DOCTOR"));
-    const snap = await getDocs(q);
-    doctorsData = snap.docs.map(d => {
-      const data = d.data();
-      return {
-        id: d.id,
-        name: "Dr. " + (data.fullName || "Unknown"),
-        specialization: data.specialization || "General Practice",
-        department: (() => {
-          const raw = (data.department || data.specialization || "General").trim();
-          return raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase();
-        })(),
-        licenseId: data.licenseId || "—",
-        email: data.email || "",
-        image: `https://ui-avatars.com/api/?name=${encodeURIComponent(data.fullName || "Doctor")}&background=e0e7ff&color=4338ca&size=128`,
-        approvalStatus: data.status || "PENDING",      // PENDING | APPROVED
-        isActive: data.isActive !== false               // default true once approved
-      };
-    });
-    applyFilters();
-  }
-
-  function renderDoctors(data) {
-    const container = document.getElementById('doctorsGridContainer');
-    const activeCount = data.filter(d => d.approvalStatus === "APPROVED" && d.isActive).length;
-    document.getElementById('totalDoctorsCount').innerText = activeCount;
-    container.innerHTML = '';
-
-    if (data.length === 0) {
-      container.innerHTML = `<div class="col-12 text-center py-5"><p class="text-muted">No doctors found. New sign-ups will appear here for approval.</p></div>`;
-      return;
-    }
-
-    data.forEach(doc => {
-      const dept = deptColors[doc.department] || deptColors.General;
-      const isPending = doc.approvalStatus === "PENDING";
-      const statusPillClass = isPending ? "status-cancelled" : (doc.isActive ? "status-completed" : "status-cancelled");
-      const statusLabel = isPending ? "Pending Approval" : (doc.isActive ? "Active" : "Inactive");
-
-      const actionMenu = isPending
-        ? `<li><a class="dropdown-item py-2 px-3 text-success" href="#" onclick="approveDoctor('${doc.id}'); return false;" style="font-size: 13px;"><i class="fa-solid fa-check me-2"></i> Approve Doctor</a></li>`
-        : `<li><a class="dropdown-item py-2 px-3 ${doc.isActive ? 'text-danger' : 'text-success'}" href="#" onclick="toggleDoctorStatus('${doc.id}'); return false;" style="font-size: 13px;"><i class="fa-solid ${doc.isActive ? 'fa-ban' : 'fa-check'} me-2"></i> ${doc.isActive ? 'Inactivate' : 'Activate'}</a></li>`;
-
-      container.innerHTML += `
-        <div class="col-xl-3 col-sm-6">
-          <div class="card doctor-dir-card border-0 shadow-sm rounded-4 p-4 h-100 bg-white position-relative overflow-hidden">
-
-            <div class="d-flex justify-content-between align-items-start mb-3">
-              <span class="badge fw-semibold px-2 py-1 rounded-pill" style="font-size: 11px; background:${dept.bg}; color:${dept.color};">${doc.department}</span>
-              <div class="dropdown">
-                <button class="btn btn-light btn-sm rounded-circle border-0 text-muted" type="button" data-bs-toggle="dropdown"><i class="fa-solid fa-ellipsis-vertical"></i></button>
-                <ul class="dropdown-menu dropdown-menu-end border-0 shadow-sm rounded-3">
-                  ${actionMenu}
-                </ul>
-              </div>
-            </div>
-
-            <div class="text-center mb-3">
-              <img src="${doc.image}" alt="${doc.name}" class="rounded-circle shadow-sm mb-3 doctor-dir-avatar">
-              <h5 class="fw-bold mb-1 text-dark" style="font-size: 16px;">${doc.name}</h5>
-              <span class="text-muted d-block mb-2" style="font-size: 13px;">${doc.specialization}</span>
-              <span class="doctor-status-pill ${statusPillClass}">${statusLabel}</span>
-            </div>
-
-            <div class="doctor-dir-fee-box rounded-3 p-2 text-center mt-auto">
-              <span class="text-muted d-block mb-1" style="font-size:11px;">${doc.email}</span>
-              <span class="fw-bold text-dark" style="font-size:12px;">License: <span class="text-primary">${doc.licenseId}</span></span>
-            </div>
-
-          </div>
-        </div>
-      `;
-    });
-  }
-
-  function applyFilters() {
-    const term = document.getElementById('doctorSearchInput').value.toLowerCase().trim();
-    const dept = document.getElementById('departmentFilter').value.toLowerCase();
-
-    const filtered = doctorsData.filter(d =>
-      (d.name.toLowerCase().includes(term) || d.specialization.toLowerCase().includes(term)) &&
-      (dept === "" || d.department.toLowerCase() === dept)
-    );
-    renderDoctors(filtered);
-  }
-
-  document.getElementById('doctorSearchInput').addEventListener('input', applyFilters);
-  document.getElementById('departmentFilter').addEventListener('change', applyFilters);
-
-  // ---- Approve a pending doctor (this is what unblocks the Patient Dashboard) ----
-  window.approveDoctor = async function (id) {
-    try {
-      await updateDoc(doc(db, "users", id), { status: "APPROVED" });
-      await loadDoctors();
-    } catch (err) {
-      console.error(err);
-      alert("Could not approve doctor: " + err.message);
-    }
-  };
-
-  window.toggleDoctorStatus = async function (id) {
-    const d = doctorsData.find(x => x.id === id);
-    if (!d) return;
-    try {
-      await updateDoc(doc(db, "users", id), { isActive: !d.isActive });
-      await loadDoctors();
-    } catch (err) {
-      console.error(err);
-      alert("Could not update status: " + err.message);
-    }
-  };
-
-  loadDoctors();
-</script>
+<!-- Dynamic Rendering, Search, Filter & Doctor Approvals handled by ./doctors.js -->
 
   </main>
   <!-- MAIN CONTENT AREA END -->
@@ -705,52 +561,6 @@
 </div>
 
 <!-- modal 3 -->
-
-<div class="modal fade" id="addDepartmentModal" tabindex="-1" aria-labelledby="addDepartmentModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content border-0 rounded-4 shadow">
-      <div class="modal-header border-bottom px-4 py-3">
-        <h5 class="modal-title fw-bold text-dark" id="addDepartmentModalLabel">
-          <i class="fa-solid fa-hospital-user me-2 text-primary"></i> Add New Department
-        </h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body p-4">
-        <form id="addDepartmentForm" onsubmit="event.preventDefault(); handleAddDepartmentSubmit(this);" novalidate>
-          <div class="row g-3">
-            <div class="col-12">
-              <label class="form-label fw-semibold fs-7 text-secondary">Department Name</label>
-              <!-- Yahan input ki jagah select dropdown kar diya hai -->
-              <select id="newDeptName" class="form-select rounded-pill px-3" required>
-                <option selected disabled value="">Select Department</option>
-              </select>
-            </div>
-            <div class="col-12">
-              <label class="form-label fw-semibold fs-7 text-secondary">Head of Department (HOD)</label>
-              <input type="text" id="newDeptHod" class="form-control rounded-pill px-3" placeholder="e.g. Dr. Nida Farooq" required>
-            </div>
-            <div class="col-12">
-              <label class="form-label fw-semibold fs-7 text-secondary">Room Numbers / Location</label>
-              <input type="text" id="newDeptRooms" class="form-control rounded-pill px-3" placeholder="e.g. 201, 202, 203" required>
-              <small class="text-muted" style="font-size: 11.5px;">Comma-separated room numbers.</small>
-            </div>
-            <div class="col-12">
-              <label class="form-label fw-semibold fs-7 text-secondary">Department Description</label>
-              <textarea id="newDeptDescription" class="form-control rounded-4 px-3" rows="3" placeholder="Brief description of the department's function..."></textarea>
-            </div>
-          </div>
-
-          <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
-            <button type="button" class="btn btn-light rounded-pill px-4 fw-medium" data-bs-dismiss="modal">Cancel</button>
-            <button type="submit" class="mv-btn-gradient">Create Department</button>
-          </div>
-        </form>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- modal 4  -->
 
 
 <div class="modal fade" id="bookAppointmentModal" tabindex="-1" aria-labelledby="bookAppointmentModalLabel" aria-hidden="true">

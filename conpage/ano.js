@@ -211,16 +211,4 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
 
-    /* ==========================================================================
-       6. FORM SUBMISSION HANDLER
-       ========================================================================== */
-    const form = document.querySelector(".vip-contact-form");
-    if (form) {
-        form.addEventListener("submit", (e) => {
-            e.preventDefault();
-            alert("Thank you! Your message has been sent successfully.");
-            form.reset();
-        });
-    }
-
 });

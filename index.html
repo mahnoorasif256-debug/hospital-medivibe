@@ -3,7 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Medivide</title>
+    <title>Medivibe Hospital Management</title>
+    <meta name="description" content="Medivibe Hospital web application featuring public portal, authentication, Admin dashboard, Doctor Portal, and Patient Portal powered by Firebase." />
+    <meta property="og:title" content="Medivibe Hospital Management" />
+    <meta property="og:description" content="Medivibe Hospital web application featuring public portal, authentication, Admin dashboard, Doctor Portal, and Patient Portal powered by Firebase." />
 
     <link
   rel="stylesheet"
@@ -869,12 +872,9 @@
                         </div>
 
                         <div class="form-group">
-                            <label for="doctor">Select Doctor (Optional)</label>
-                            <select id="doctor" name="doctor">
+                            <label for="doctor">Select Doctor</label>
+                            <select id="doctor" name="doctor" required>
                                 <option value="" disabled selected>Select a department first</option>
-                                <option value="dr-elena">Dr. Elena Rostova (Cardiology)</option>
-                                <option value="dr-marcus">Dr. Marcus Vance (Orthopedics)</option>
-                                <option value="dr-aria">Dr. Aria Chen (Dermatology)</option>
                             </select>
                         </div>
 
@@ -1081,5 +1081,6 @@
 <script src="./js/global.js"></script>
 
     <script src="./index.js"></script>
+  <script type="module" src="./js/public-auth.js"></script>
 </body>
 </html>

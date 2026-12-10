@@ -146,6 +146,10 @@ body {
     gap: 1rem;
 }
 
+body.auth-checking .auth-wrapper {
+    visibility: hidden;
+}
+
 .input-field {
     position: relative;
     display: flex;
@@ -157,9 +161,11 @@ body {
     left: 1rem;
     color: var(--muted);
     font-size: 1.1rem;
+    pointer-events: none;
 }
 
-.input-field input {
+.input-field input,
+.input-field select {
     width: 100%;
     padding: 0.85rem 1rem 0.85rem 2.75rem;
     border: 1.5px solid var(--border);
@@ -172,7 +178,8 @@ body {
     transition: all 0.2s ease;
 }
 
-.input-field input:focus {
+.input-field input:focus,
+.input-field select:focus {
     border-color: var(--primary);
     background: #ffffff;
     box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
