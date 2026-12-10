@@ -1135,7 +1135,13 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: 600;
   color: var(--deep-blue);
   margin-bottom: 10px;
+  transition: var(--transition);
 }
+
+.service-card:hover h3 {
+  color: var(--white) !important;
+}
+
 
 .service-card p {
   font-size: 14px;
@@ -1154,10 +1160,11 @@ h1, h2, h3, h4, h5, h6 {
   transition: var(--transition);
 }
 
-.service-card .read-more:hover {
-  gap: 10px;
-  color: var(--deep-blue);
+.service-card:hover p,
+.service-card:hover .read-more {
+  color: var(--white);
 }
+
 
 /* CTA Banner */
 .cta-section {

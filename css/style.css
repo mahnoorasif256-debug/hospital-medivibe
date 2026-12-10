@@ -2988,3 +2988,153 @@ body.cursor-hover .glow-cursor-trail {
     text-align: left;
   }
 }
+
+
+
+
+
+
+
+/* ================================================================
+   Header CTA buttons (Sign Up / Sign In / Dashboard / Logout)
+   ================================================================ */
+.header-cta-buttons {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.header-cta-buttons .custom-gradient-btn,
+.header-cta-buttons .btn-signin {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.header-cta-buttons .public-dashboard-btn,
+.header-cta-buttons .public-logout-btn {
+  gap: 12px !important;
+  padding: 6px 6px 6px 20px !important;
+}
+
+.header-cta-buttons .btn-signin {
+  margin-left: 12px !important;
+}
+
+@media (min-width: 992px) {
+  .my-nav .navbar-nav .nav-link {
+    white-space: nowrap !important;
+  }
+
+  .my-nav .navbar-nav .nav-item.dropdown .nav-link {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    white-space: nowrap !important;
+  }
+}
+
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+  .my-nav .navbar-nav.mx-auto {
+    gap: 8px !important;
+  }
+
+  .my-nav .navbar-nav .nav-item {
+    margin-left: 0 !important;
+  }
+
+  .my-nav .navbar-nav .nav-link {
+    margin: 0 6px !important;
+    font-size: 14.5px !important;
+  }
+
+  .header-cta-buttons .custom-gradient-btn,
+  .header-cta-buttons .btn-signin {
+    padding: 6px 6px 6px 16px !important;
+    gap: 10px !important;
+    font-size: 14px !important;
+  }
+
+  .header-cta-buttons .btn-signin {
+    margin-left: 10px !important;
+  }
+}
+
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  .my-nav .navbar-nav.mx-auto {
+    gap: 2px !important;
+  }
+
+  .my-nav .navbar-nav .nav-item {
+    margin-left: 0 !important;
+  }
+
+  .my-nav .navbar-nav .nav-link {
+    margin: 0 4px !important;
+    font-size: 13px !important;
+    white-space: nowrap !important;
+  }
+
+  .header-cta-buttons .custom-gradient-btn,
+  .header-cta-buttons .btn-signin {
+    padding: 5px 5px 5px 14px !important;
+    gap: 8px !important;
+    font-size: 13px !important;
+  }
+
+  .header-cta-buttons .btn-signin {
+    margin-left: 8px !important;
+  }
+
+  .header-cta-buttons .btn-arrow-circle {
+    width: 26px !important;
+    height: 26px !important;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .header-cta-buttons {
+    width: 100%;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 10px;
+  }
+}
+
+
+
+
+
+/* Sign Up & Log In buttons original width, padding & spacing restoration */
+.header-cta-buttons .custom-gradient-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 15px !important;
+  padding: 6px 6px 6px 24px !important;
+  min-height: 46px !important;
+  font-size: 15px !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  width: auto !important;
+}
+
+.header-cta-buttons .btn-signin {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 24px !important;
+  padding: 6px 6px 6px 24px !important;
+  min-height: 46px !important;
+  font-size: 15px !important;
+  margin-left: 14px !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  width: auto !important;
+}
+
+.header-cta-buttons .custom-gradient-btn .btn-arrow-circle,
+.header-cta-buttons .btn-signin .btn-arrow-circle {
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  flex-shrink: 0 !important;
+}
